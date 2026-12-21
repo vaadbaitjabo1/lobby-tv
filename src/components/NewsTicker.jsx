@@ -1,65 +1,97 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNewsTicker } from '../hooks/useNewsTicker'
 
-// Non-breaking spaces so the browser never collapses them
-const NBSP      = ' '
-const SEPARATOR = NBSP.repeat(10) + '◆' + NBSP.repeat(10)
-const PX_PER_SEC = 70
+// How long each slide stays on screen
+const NEWS_MS   = 8000   // each headline
+const MARKET_MS = 9000   // market block (indices + USD + EUR)
+const ANIM_MS   = 700    // push-up transition
 
-// CSS keyframe animation — GPU-composited via translate3d, works on TV browsers
+// New slide pushes the old one up. translate3d keeps it GPU-composited on TV browsers.
 const TICKER_KEYFRAMES = `
-  @keyframes ticker-scroll {
-    from { transform: translate3d(-50%, 0, 0); }
-    to   { transform: translate3d(0%, 0, 0);   }
+  @keyframes ticker-in {
+    from { transform: translate3d(0, 100%, 0);  opacity: 0; }
+    to   { transform: translate3d(0, 0, 0);     opacity: 1; }
+  }
+  @keyframes ticker-out {
+    from { transform: translate3d(0, 0, 0);     opacity: 1; }
+    to   { transform: translate3d(0, -100%, 0); opacity: 0; }
   }
 `
 
+function Slide({ slide, anim }) {
+  const isMarket = slide.type === 'market'
+  const animation = anim
+    ? `${anim === 'in' ? 'ticker-in' : 'ticker-out'} ${ANIM_MS}ms cubic-bezier(0.16, 1, 0.3, 1) both`
+    : 'none'
+
+  return (
+    <div style={{
+      position: 'absolute',
+      inset: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: isMarket ? 'center' : 'flex-start',
+      padding: '0 1.6rem',
+      color: '#ffffff',
+      fontSize: isMarket ? '1.55rem' : '1.45rem',
+      fontWeight: isMarket ? 600 : 500,
+      lineHeight: 1.25,
+      willChange: 'transform, opacity',
+      backfaceVisibility: 'hidden',
+      animation,
+      WebkitAnimation: animation,
+    }}>
+      <div
+        dangerouslySetInnerHTML={{ __html: slide.html }}
+        style={isMarket ? { whiteSpace: 'nowrap' } : {
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+        }}
+      />
+    </div>
+  )
+}
+
 export default function NewsTicker() {
-  const headlines   = useNewsTicker()
-  const spanRef     = useRef(null)
-  const [duration, setDuration] = useState(null)
-  const retryRef    = useRef(null)
+  const slides = useNewsTicker()
 
-  // Items are HTML strings (market items have color spans; headlines are escaped text)
-  const singleHtml = headlines.length
-    ? headlines.join(SEPARATOR) + SEPARATOR
-    : 'טוען חדשות…' + SEPARATOR
+  const slidesRef = useRef(slides)
+  slidesRef.current = slides
+  const idxRef = useRef(0)
 
-  // Double the HTML so the loop is seamless — no blank gap between repetitions
-  const loopHtml = singleHtml + singleHtml
+  // cur = slide on screen, prev = slide currently being pushed out, k = tick counter
+  const [view, setView] = useState({ cur: null, prev: null, k: 0 })
 
+  // Show the first slide as soon as data exists
   useEffect(() => {
-    const span = spanRef.current
-    if (!span) return
-
-    setDuration(null)
-    if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null }
-
-    function measure() {
-      const w = span.scrollWidth / 2
-      if (w > 0) {
-        setDuration(w / PX_PER_SEC)
-      } else {
-        // TV browsers may need extra time for layout — retry up to a few times
-        retryRef.current = setTimeout(measure, 250)
-      }
+    if (!view.cur && slides.length) {
+      idxRef.current = 0
+      setView({ cur: slides[0], prev: null, k: 0 })
     }
+  }, [slides.length, view.cur])
 
-    // One rAF to let the browser render, then measure
-    const rafId = requestAnimationFrame(measure)
+  // Advance to the next slide after the current one has had its time
+  useEffect(() => {
+    if (!view.cur || slides.length < 2) return
+    const hold = view.cur.type === 'market' ? MARKET_MS : NEWS_MS
+    const id = setTimeout(() => {
+      const list = slidesRef.current
+      if (list.length < 2) return
+      idxRef.current = (idxRef.current + 1) % list.length
+      const next = list[idxRef.current]
+      setView(v => ({ cur: next, prev: v.cur, k: v.k + 1 }))
+    }, hold)
+    return () => clearTimeout(id)
+  }, [view.k, view.cur, slides.length])
 
-    function onResize() {
-      const w = spanRef.current?.scrollWidth / 2
-      if (w > 0) setDuration(w / PX_PER_SEC)
-    }
-    window.addEventListener('resize', onResize)
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      if (retryRef.current) clearTimeout(retryRef.current)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [loopHtml])
+  // Drop the old slide once it has finished leaving
+  useEffect(() => {
+    if (!view.prev) return
+    const id = setTimeout(() => setView(v => ({ ...v, prev: null })), ANIM_MS + 100)
+    return () => clearTimeout(id)
+  }, [view.k, view.prev])
 
   return (
     <footer style={{
@@ -91,34 +123,21 @@ export default function NewsTicker() {
         חדשות
       </div>
 
-      {/* Scrolling text */}
+      {/* Slide area */}
       <div style={{
         flex: 1,
         overflow: 'hidden',
         height: '100%',
-        display: 'flex',
-        alignItems: 'center',
         position: 'relative',
       }}>
-        <span
-          ref={spanRef}
-          dangerouslySetInnerHTML={{ __html: loopHtml }}
-          style={{
-            display: 'inline-block',
-            whiteSpace: 'nowrap',
-            color: '#ffffff',
-            fontSize: '1.55rem',
-            fontWeight: 500,
-            willChange: 'transform',
-            transform: 'translate3d(0,0,0)',  // force GPU layer on TV browsers
-            backfaceVisibility: 'hidden',
-            position: 'absolute',
-            left: 0,
-            visibility: duration ? 'visible' : 'hidden',
-            animation: duration ? `ticker-scroll ${duration}s linear infinite` : 'none',
-            WebkitAnimation: duration ? `ticker-scroll ${duration}s linear infinite` : 'none',
-          }}
-        />
+        {view.cur ? (
+          <>
+            {view.prev && <Slide key={`s${view.k - 1}`} slide={view.prev} anim="out" />}
+            <Slide key={`s${view.k}`} slide={view.cur} anim={view.k > 0 ? 'in' : null} />
+          </>
+        ) : (
+          <Slide slide={{ type: 'news', html: 'טוען חדשות…' }} anim={null} />
+        )}
       </div>
     </footer>
   )

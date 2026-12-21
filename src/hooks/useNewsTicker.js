@@ -25,6 +25,8 @@ function saveCache(items) {
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)) } catch {}
 }
 
+const MARKET_SEPARATOR = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.5">◆</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'
+
 const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 function formatQuote(q) {
@@ -120,5 +122,11 @@ export function useNewsTicker() {
     }
   }, [])
 
-  return [...marketItems, ...headlines.map(escHtml)]
+  // Slides: first the whole market block (indices + USD + EUR) as one slide, then each headline
+  const slides = []
+  if (marketItems.length) {
+    slides.push({ type: 'market', html: marketItems.join(MARKET_SEPARATOR) })
+  }
+  headlines.forEach(h => slides.push({ type: 'news', html: escHtml(h) }))
+  return slides
 }
