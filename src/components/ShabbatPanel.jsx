@@ -135,7 +135,7 @@ export default function ShabbatPanel() {
             <Candle /><Candle />
           </div>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#92400e' }}>שבת שלום ✨</div>
+            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#92400e' }}>שבת שלום ✨</div>
             {data ? (
               <>
                 <TimeRow label="הדלקת נרות" value={data.candles} />
@@ -153,15 +153,15 @@ export default function ShabbatPanel() {
           display: 'flex', flexDirection: 'column', gap: '0.45rem',
           overflow: 'hidden',
         }}>
-          <div style={{ fontSize: '0.7rem', color: '#0891b2', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+          <div style={{ fontSize: '1.15rem', color: '#0891b2', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             פרשת השבוע
           </div>
           {parshaName ? (
             <>
               {(() => {
                 const len      = Math.min(desc?.length || 80, 160)
-                const nameSize = Math.max(1.4, Math.min(1.9, 160 / Math.max(len, 50))) + 'rem'
-                const descSize = Math.max(0.95, Math.min(1.2, 110 / Math.max(len, 50))) + 'rem'
+                const nameSize = Math.max(2, Math.min(2.4, 240 / Math.max(len, 50))) + 'rem'
+                const descSize = Math.max(1.35, Math.min(1.6, 200 / Math.max(len, 50))) + 'rem'
                 return (
                   <>
                     <div style={{ fontSize: nameSize, fontWeight: 800, color: '#0c4a6e', lineHeight: 1.25 }}>
@@ -199,8 +199,8 @@ function TimeRow({ label, value }) {
       padding: '0.28rem 0.55rem',
       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
     }}>
-      <span style={{ fontSize: '1rem', color: '#78350f' }}>{label}</span>
-      <span style={{ fontWeight: 800, fontSize: '1.4rem', color: '#92400e' }}>{clean}</span>
+      <span style={{ fontSize: '1.3rem', color: '#78350f' }}>{label}</span>
+      <span style={{ fontWeight: 800, fontSize: '1.9rem', color: '#92400e' }}>{clean}</span>
     </div>
   )
 }

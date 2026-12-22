@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { fetchFeed } from '../lib/feed'
 
 const RSS2JSON      = url => `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`
 const REFRESH_MS    = 30 * 60 * 1000
@@ -71,17 +72,35 @@ async function fetchYnet(rssId, source, sourceColor) {
   })).filter(i => i.title)
 }
 
-async function fetchSport()   { return fetchYnet(3, 'ynet ספורט', '#b91c1c') }
-async function fetchEconomy() { return fetchYnet(6, 'ynet כלכלה', '#15532e') }
+// First choice is our edge function (fresh); the direct sources below are the backup
+function fromFeed(list, source, sourceColor) {
+  return list.map(i => ({
+    source,
+    sourceColor,
+    title:       i.title,
+    description: extractSummary(i.description),
+    image:       upgradeImageQuality(i.image),
+    imageSmall:  i.image,
+  }))
+}
+
+async function fetchSport() {
+  const feed = await fetchFeed()
+  if (feed?.sport?.length) return fromFeed(feed.sport, 'ynet ספורט', '#b91c1c')
+  return fetchYnet(3, 'ynet ספורט', '#b91c1c')
+}
+async function fetchEconomy() {
+  const feed = await fetchFeed()
+  if (feed?.economy?.length) return fromFeed(feed.economy, 'ynet כלכלה', '#15532e')
+  return fetchYnet(6, 'ynet כלכלה', '#15532e')
+}
 
 const BDAY_API = 'https://api-v2.appdeploy.ai/app/e52860b99a4f4b8c84/api/born-today'
 
 // ─── Birthdays via AppDeploy backend (Hebrew, AI-generated) ──────────────────
 async function fetchBirthdays() {
-  const { data } = await fetch(BDAY_API).then(async r => {
-    const d = await r.json()
-    return { data: d }
-  })
+  const feed = await fetchFeed()
+  const data = feed?.born?.length ? feed.born : await fetch(BDAY_API).then(r => r.json())
   if (!Array.isArray(data) || data.length === 0) return []
   return data.map(item => ({
     source:      'נולדו היום',

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { supabase } from '../lib/supabase'
+import { fetchFeed } from '../lib/feed'
 
 const YNET_RSS        = 'https://www.ynet.co.il/Integration/StoryRss2.xml'
 const RSS2JSON        = url => `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`
@@ -79,19 +79,6 @@ function marketSlides(quotes) {
   const slides = quotes.filter(q => !CURRENCIES[fxKey(q)]).map(indexSlide)
   if (fx.length) slides.push(fxSlide(fx))
   return slides
-}
-
-// Our Supabase Edge Function (supabase/functions/lobby-feed). Null when unavailable.
-let feedRequest = null
-function fetchFeed() {
-  // news and market ask at the same moment on load: share one request
-  if (!feedRequest) {
-    feedRequest = supabase.functions.invoke('lobby-feed', { method: 'GET' })
-      .then(({ data, error }) => (error ? null : data))
-      .catch(() => null)
-      .then(data => { feedRequest = null; return data })
-  }
-  return feedRequest
 }
 
 async function fetchMarket() {
