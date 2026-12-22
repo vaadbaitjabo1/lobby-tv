@@ -26,6 +26,11 @@ function fmtTime(ms) {
 
 function Slide({ slide, anim }) {
   const isMarket = slide.type === 'market'
+  // "HH:MM : headline" — time first, then the text
+  const t = fmtTime(slide.at)
+  const timePrefix = t
+    ? `<span style="direction:ltr;unicode-bidi:isolate;opacity:.65;font-weight:400">${t}</span><span style="opacity:.65">&nbsp;:&nbsp;&nbsp;</span>`
+    : ''
   const animation = anim
     ? `${anim === 'in' ? 'ticker-in' : 'ticker-out'} ${ANIM_MS}ms cubic-bezier(0.16, 1, 0.3, 1) both`
     : 'none'
@@ -36,8 +41,8 @@ function Slide({ slide, anim }) {
       inset: 0,
       display: 'flex',
       alignItems: 'center',
-      justifyContent: isMarket ? 'center' : 'flex-start',
-      padding: '0 1.6rem 0 7rem',
+      justifyContent: 'flex-start',
+      padding: '0 1.6rem',
       color: '#ffffff',
       fontSize: isMarket ? '1.55rem' : '1.45rem',
       fontWeight: isMarket ? 600 : 500,
@@ -48,7 +53,7 @@ function Slide({ slide, anim }) {
       WebkitAnimation: animation,
     }}>
       <div
-        dangerouslySetInnerHTML={{ __html: slide.html }}
+        dangerouslySetInnerHTML={{ __html: timePrefix + slide.html }}
         style={isMarket ? { whiteSpace: 'nowrap' } : {
           display: '-webkit-box',
           WebkitLineClamp: 2,
@@ -56,14 +61,6 @@ function Slide({ slide, anim }) {
           overflow: 'hidden',
         }}
       />
-      {slide.at && (
-        <div style={{
-          position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)',
-          fontSize: '0.95rem', fontWeight: 400, opacity: 0.6, whiteSpace: 'nowrap',
-        }}>
-          עודכן {fmtTime(slide.at)}
-        </div>
-      )}
     </div>
   )
 }
