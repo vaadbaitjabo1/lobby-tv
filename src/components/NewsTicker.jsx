@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { useNewsTicker } from '../hooks/useNewsTicker'
 
 // How long each slide stays on screen
-const NEWS_MS   = 8000   // each headline
-const MARKET_MS = 9000   // market block (indices + USD + EUR)
+const NEWS_MS   = 4000   // each headline
+const MARKET_MS = 5000   // market block (indices + USD + EUR)
 const ANIM_MS   = 700    // push-up transition
 
 // New slide pushes the old one up. translate3d keeps it GPU-composited on TV browsers.
@@ -18,6 +18,12 @@ const TICKER_KEYFRAMES = `
   }
 `
 
+function fmtTime(ms) {
+  if (!ms) return ''
+  const d = new Date(ms)
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+}
+
 function Slide({ slide, anim }) {
   const isMarket = slide.type === 'market'
   const animation = anim
@@ -31,7 +37,7 @@ function Slide({ slide, anim }) {
       display: 'flex',
       alignItems: 'center',
       justifyContent: isMarket ? 'center' : 'flex-start',
-      padding: '0 1.6rem',
+      padding: '0 1.6rem 0 7rem',
       color: '#ffffff',
       fontSize: isMarket ? '1.55rem' : '1.45rem',
       fontWeight: isMarket ? 600 : 500,
@@ -50,6 +56,14 @@ function Slide({ slide, anim }) {
           overflow: 'hidden',
         }}
       />
+      {slide.at && (
+        <div style={{
+          position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)',
+          fontSize: '0.95rem', fontWeight: 400, opacity: 0.6, whiteSpace: 'nowrap',
+        }}>
+          עודכן {fmtTime(slide.at)}
+        </div>
+      )}
     </div>
   )
 }

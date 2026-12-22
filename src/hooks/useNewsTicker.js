@@ -7,6 +7,8 @@ const REFRESH_NEWS_MS = 30 * 60 * 1000
 const REFRESH_MKT_MS  =  5 * 60 * 1000
 const RETRY_MS        =  3 * 60 * 1000
 const CACHE_KEY       = 'lobby_news_cache'
+const CACHE_AT_KEY    = 'lobby_news_cache_at'
+const MARKET_EVERY    = 5   // show the market block after every N headlines
 
 const MARKET_API = 'https://api-v2.appdeploy.ai/app/e52860b99a4f4b8c84/api/market-data'
 const FX_API     = 'https://open.er-api.com/v6/latest/USD'
@@ -22,7 +24,13 @@ function loadCache() {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') ?? [] } catch { return [] }
 }
 function saveCache(items) {
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)) } catch {}
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(items))
+    localStorage.setItem(CACHE_AT_KEY, String(Date.now()))
+  } catch {}
+}
+function loadCacheAt() {
+  try { return Number(localStorage.getItem(CACHE_AT_KEY)) || null } catch { return null }
 }
 
 const MARKET_SEPARATOR = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.5">◆</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'
@@ -74,6 +82,8 @@ async function fetchMarket() {
 export function useNewsTicker() {
   const [headlines,   setHeadlines]   = useState(loadCache)
   const [marketItems, setMarketItems] = useState([])
+  const [newsAt,      setNewsAt]      = useState(loadCacheAt)
+  const [marketAt,    setMarketAt]    = useState(null)
   const retryRef = useRef(null)
 
   async function fetchNews() {
@@ -83,6 +93,7 @@ export function useNewsTicker() {
       const result = data.items.map(i => i.title).filter(Boolean).slice(0, 20)
       setHeadlines(result)
       saveCache(result)
+      setNewsAt(Date.now())
       if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null }
       return
     } catch {}
@@ -95,6 +106,7 @@ export function useNewsTicker() {
       if (!titles.length) throw new Error('empty')
       setHeadlines(titles.slice(0, 20))
       saveCache(titles.slice(0, 20))
+      setNewsAt(Date.now())
       if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null }
     } catch {
       if (!retryRef.current) {
@@ -106,7 +118,7 @@ export function useNewsTicker() {
   async function refreshMarket() {
     try {
       const quotes = await fetchMarket()
-      if (quotes.length) setMarketItems(quotes.map(formatQuote))
+      if (quotes.length) { setMarketItems(quotes.map(formatQuote)); setMarketAt(Date.now()) }
     } catch { /* טיקר ממשיך בלי שערים */ }
   }
 
@@ -122,11 +134,15 @@ export function useNewsTicker() {
     }
   }, [])
 
-  // Slides: first the whole market block (indices + USD + EUR) as one slide, then each headline
+  // Slides: headlines, with the whole market block (indices + USD + EUR) as one slide after every 5 headlines
   const slides = []
-  if (marketItems.length) {
-    slides.push({ type: 'market', html: marketItems.join(MARKET_SEPARATOR) })
-  }
-  headlines.forEach(h => slides.push({ type: 'news', html: escHtml(h) }))
+  const marketSlide = marketItems.length
+    ? { type: 'market', html: marketItems.join(MARKET_SEPARATOR), at: marketAt }
+    : null
+  headlines.forEach((h, i) => {
+    slides.push({ type: 'news', html: escHtml(h), at: newsAt })
+    if (marketSlide && ((i + 1) % MARKET_EVERY === 0 || i === headlines.length - 1)) slides.push(marketSlide)
+  })
+  if (marketSlide && !headlines.length) slides.push(marketSlide)
   return slides
 }
