@@ -102,14 +102,14 @@ export default function BusinessPromo() {
                 src={biz.image_url}
                 alt=""
                 style={{
-                  position: 'absolute', inset: 0,
+                  position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
                   width: '100%', height: '100%',
                   objectFit: 'contain', display: 'block',
                 }}
                 onError={e => { e.target.style.display = 'none' }}
               />
             ) : (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <span style={{ fontSize: '5rem' }}>🏢</span>
               </div>
             )}

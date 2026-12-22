@@ -78,7 +78,7 @@ export default function Gallery() {
   return (
     <div style={{ flex: 1, position: 'relative', overflow: 'hidden', background: '#000' }}>
       {embedUrl ? (
-        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', opacity: visible ? 1 : 0, transition: 'opacity 0.4s ease' }}>
+        <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden', opacity: visible ? 1 : 0, transition: 'opacity 0.4s ease' }}>
           <iframe
             key={index}
             src={embedUrl}
@@ -95,7 +95,7 @@ export default function Gallery() {
               border: 'none',
             }}
           />
-          <div style={{ position: 'absolute', inset: 0, zIndex: 1 }} />
+          <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1 }} />
         </div>
       ) : (
         <img
