@@ -8,24 +8,25 @@ const BDAY_RETRY_MS = 20 * 1000
 function upgradeImageQuality(url) {
   if (!url) return url
   if (url.includes('yit.co.il') || url.includes('ynet.co.il')) {
-    url = url.replace(/_(small|medium)\.(jpe?g|png|webp)$/i, '_large.$2')
+    // medium is only 320x180, x-large is 1024x577
+    url = url.replace(/_(small|medium|large)\.(jpe?g|png|webp)$/i, '_x-large.$2')
     url = url.replace(/([?&])(w|width)=\d+/gi, '$11080')
     return url
   }
-  if (url.includes('upload.wikimedia.org') && url.includes('/thumb/')) {
-    return url.replace('/thumb/', '/').replace(/\/\d+px-[^/]+$/, '')
+  if (url.includes('wikimedia.org') && url.includes('/thumb/')) {
+    return url.replace(/\/(\d+)px-/, (m, w) => (Number(w) < 960 ? '/960px-' : m))
   }
   return url
 }
 
 // ─── RSS helpers ──────────────────────────────────────────────────────────────
 function extractImage(item) {
-  if (item.thumbnail && item.thumbnail.length > 10) return upgradeImageQuality(item.thumbnail)
-  if (item.enclosure?.link) return upgradeImageQuality(item.enclosure.link)
+  if (item.thumbnail && item.thumbnail.length > 10) return item.thumbnail
+  if (item.enclosure?.link) return item.enclosure.link
   const fromContent = (item.content ?? '').match(/<img[^>]+src=["']([^"']+)["']/i)
-  if (fromContent?.[1]) return upgradeImageQuality(fromContent[1])
+  if (fromContent?.[1]) return fromContent[1]
   const fromDesc = (item.description ?? '').match(/<img[^>]+src=["']([^"']+)["']/i)
-  return fromDesc?.[1] ? upgradeImageQuality(fromDesc[1]) : null
+  return fromDesc?.[1] ?? null
 }
 
 function stripHtml(html) {
@@ -65,7 +66,8 @@ async function fetchYnet(rssId, source, sourceColor) {
     sourceColor,
     title:       i.title?.trim() ?? '',
     description: extractSummary(i.description || i.content),
-    image:       extractImage(i),
+    image:       upgradeImageQuality(extractImage(i)),
+    imageSmall:  extractImage(i),
   })).filter(i => i.title)
 }
 
@@ -87,6 +89,7 @@ async function fetchBirthdays() {
     title:       item.name,
     description: item.description,
     image:       upgradeImageQuality(item.image_url),
+    imageSmall:  item.image_url,
     birthYear:   item.birth_year,
   }))
 }

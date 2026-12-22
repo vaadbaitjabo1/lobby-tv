@@ -20,8 +20,8 @@ export default function QRBox() {
         justifyContent: 'space-between',
         flexShrink: 0,
       }}>
-        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1rem' }}>{title}</span>
-        <span style={{ fontSize: '1rem' }}>🏢</span>
+        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.45rem' }}>{title}</span>
+        <span style={{ fontSize: '1.4rem' }}>🏢</span>
       </div>
 
       <div style={{

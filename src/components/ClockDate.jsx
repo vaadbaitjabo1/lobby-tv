@@ -9,11 +9,11 @@ export default function ClockDate({ dark, compact }) {
   if (compact) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.2 }}>
-        <div style={{ fontSize: '2.8rem', fontWeight: 800, color: c.time, letterSpacing: '-0.02em', lineHeight: 1 }}>
+        <div style={{ fontSize: '3.4rem', fontWeight: 800, color: c.time, letterSpacing: '-0.02em', lineHeight: 1 }}>
           {time}
         </div>
-        <div style={{ fontSize: '0.88rem', color: c.day, fontWeight: 600 }}>יום {dayName} · {gregorian}</div>
-        <div style={{ fontSize: '0.78rem', color: c.heb }}>{hebrew}</div>
+        <div style={{ fontSize: '1.2rem', color: c.day, fontWeight: 600 }}>יום {dayName} · {gregorian}</div>
+        <div style={{ fontSize: '1.05rem', color: c.heb }}>{hebrew}</div>
       </div>
     )
   }

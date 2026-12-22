@@ -38,10 +38,10 @@ export default function BusinessPromo() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexShrink: 0,
       }}>
-        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1rem' }}>
+        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.45rem' }}>
           {settings.business_promo_title || 'נפרגן לעסקים של דיירי הבניין 👏🏼'}
         </span>
-        <span style={{ fontSize: '1.1rem' }}>🏪</span>
+        <span style={{ fontSize: '1.4rem' }}>🏪</span>
       </div>
 
       {/* תוכן — ריק */}

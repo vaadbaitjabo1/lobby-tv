@@ -20,10 +20,10 @@ export default function Announcements() {
         justifyContent: 'space-between',
         flexShrink: 0,
       }}>
-        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.05rem', letterSpacing: '0.04em' }}>
+        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.5rem', letterSpacing: '0.04em' }}>
           הודעות לדיירים
         </span>
-        <span style={{ fontSize: '1.1rem' }}>📋</span>
+        <span style={{ fontSize: '1.4rem' }}>📋</span>
       </div>
 
       <div style={{

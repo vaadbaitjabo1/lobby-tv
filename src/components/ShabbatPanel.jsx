@@ -117,7 +117,7 @@ export default function ShabbatPanel() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexShrink: 0,
       }}>
-        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.05rem' }}>שבת שלום</span>
+        <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.5rem' }}>שבת שלום</span>
         <span style={{ fontSize: '1.2rem' }}>✡️</span>
       </div>
 

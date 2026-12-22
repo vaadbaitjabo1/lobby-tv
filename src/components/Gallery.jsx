@@ -10,11 +10,15 @@ function getYouTubeId(url) {
   return null
 }
 
-function buildEmbedUrl(videoId) {
+const IMAGE_MS        =  7000
+const MUTE_RETRY_MS   =  6000   // not playing yet → the browser probably blocked sound
+const NO_PLAYER_MS    = 60000   // player never answered (very old browser)
+const STUCK_MS        = 45000   // playback stopped advancing
+const YT_ORIGIN       = 'https://www.youtube-nocookie.com'
+
+function buildEmbedUrl(videoId, loop) {
   const params = new URLSearchParams({
     autoplay: '1',
-    loop: '1',
-    playlist: videoId,   // required for loop to work
     mute: '0',
     controls: '0',
     rel: '0',
@@ -25,8 +29,94 @@ function buildEmbedUrl(videoId) {
     fs: '0',
     vq: 'hd1080',
     hd: '1',
+    enablejsapi: '1',    // lets us hear when the video ends
+    origin: window.location.origin,
   })
-  return `https://www.youtube-nocookie.com/embed/${videoId}?${params}`
+  if (loop) {
+    params.set('loop', '1')
+    params.set('playlist', videoId)   // required for loop to work
+  }
+  return `${YT_ORIGIN}/embed/${videoId}?${params}`
+}
+
+// Plays one video to its end, then calls onDone. A single gallery item just loops.
+function YouTubeSlide({ videoId, loop, title, onDone }) {
+  const frameRef = useRef(null)
+  const onDoneRef = useRef(onDone)
+  onDoneRef.current = onDone
+
+  useEffect(() => {
+    const startedAt = Date.now()
+    let heard = false, playing = false, triedMuted = false, done = false
+    let lastTime = null, lastProgress = Date.now()
+
+    const post = msg => {
+      const win = frameRef.current && frameRef.current.contentWindow
+      if (win) win.postMessage(JSON.stringify(msg), YT_ORIGIN)
+    }
+    const command = (func, args = []) => post({ event: 'command', func, args })
+    const finish = () => {
+      if (done || loop) return
+      done = true
+      onDoneRef.current()
+    }
+
+    function onMessage(e) {
+      if (!frameRef.current || e.source !== frameRef.current.contentWindow) return
+      let data
+      try { data = JSON.parse(e.data) } catch { return }
+      if (!heard) { heard = true; command('addEventListener', ['onStateChange']) }
+
+      const info = data.info
+      const state = data.event === 'onStateChange' ? info : info && info.playerState
+      if (state === 1) playing = true
+      if (info && info.currentTime != null && info.currentTime !== lastTime) {
+        lastTime = info.currentTime
+        lastProgress = Date.now()
+      }
+      if (state === 0) finish()
+    }
+
+    window.addEventListener('message', onMessage)
+    const tick = setInterval(() => {
+      const elapsed = Date.now() - startedAt
+      if (!heard) {
+        post({ event: 'listening', id: videoId, channel: 'widget' })
+        if (elapsed > NO_PLAYER_MS) finish()
+        return
+      }
+      if (!playing && !triedMuted && elapsed > MUTE_RETRY_MS) {
+        triedMuted = true
+        command('mute')
+        command('playVideo')
+      }
+      if (Date.now() - lastProgress > STUCK_MS) finish()
+    }, 1000)
+
+    return () => {
+      window.removeEventListener('message', onMessage)
+      clearInterval(tick)
+    }
+  }, [videoId, loop])
+
+  return (
+    <iframe
+      ref={frameRef}
+      src={buildEmbedUrl(videoId, loop)}
+      title={title || 'YouTube'}
+      allow="autoplay; encrypted-media"
+      allowFullScreen
+      style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        height: 'calc(100vh + 120px)',
+        width: 'calc((100vh + 120px) * 16 / 9)',
+        transform: 'translate(-50%, -50%)',
+        border: 'none',
+      }}
+    />
+  )
 }
 
 export default function Gallery() {
@@ -35,24 +125,28 @@ export default function Gallery() {
   const [visible, setVisible] = useState(true)
   const toRef = useRef(null)
 
-  const currentItem = items[index]
-  const isYouTube = currentItem ? !!getYouTubeId(currentItem.url) : false
+  // items can shrink while we're showing one of them
+  const current = items.length ? index % items.length : 0
+  const currentUrl = items[current] ? items[current].url : null
+  const isYouTube = currentUrl ? !!getYouTubeId(currentUrl) : false
 
-  useEffect(() => {
+  function advance() {
     if (items.length < 2) return
-    const duration = isYouTube ? 60000 : 7000
-    const id = setInterval(() => {
-      setVisible(false)
-      toRef.current = setTimeout(() => {
-        setIndex(i => (i + 1) % items.length)
-        setVisible(true)
-      }, 400)
-    }, duration)
-    return () => {
-      clearInterval(id)
-      if (toRef.current) { clearTimeout(toRef.current); toRef.current = null }
-    }
-  }, [items.length, isYouTube])
+    setVisible(false)
+    toRef.current = setTimeout(() => {
+      setIndex(i => (i + 1) % items.length)
+      setVisible(true)
+    }, 400)
+  }
+
+  // Images move on after a fixed time; videos call advance() when they end
+  useEffect(() => {
+    if (items.length < 2 || isYouTube) return
+    const id = setTimeout(advance, IMAGE_MS)
+    return () => clearTimeout(id)
+  }, [current, items.length, isYouTube])
+
+  useEffect(() => () => clearTimeout(toRef.current), [])
 
   if (!items.length) return (
     <div style={{
@@ -71,35 +165,25 @@ export default function Gallery() {
     </div>
   )
 
-  const item    = items[index]
-  const ytId    = getYouTubeId(item.url)
-  const embedUrl = ytId ? buildEmbedUrl(ytId) : null
+  const item = items[current]
+  const ytId = getYouTubeId(item.url)
 
   return (
     <div style={{ flex: 1, position: 'relative', overflow: 'hidden', background: '#000' }}>
-      {embedUrl ? (
+      {ytId ? (
         <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden', opacity: visible ? 1 : 0, transition: 'opacity 0.4s ease' }}>
-          <iframe
-            key={index}
-            src={embedUrl}
-            title={item.title || 'YouTube'}
-            allow="autoplay; encrypted-media"
-            allowFullScreen
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              height: 'calc(100vh + 120px)',
-              width: 'calc((100vh + 120px) * 16 / 9)',
-              transform: 'translate(-50%, -50%)',
-              border: 'none',
-            }}
+          <YouTubeSlide
+            key={current + ':' + ytId}
+            videoId={ytId}
+            loop={items.length < 2}
+            title={item.title}
+            onDone={advance}
           />
           <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1 }} />
         </div>
       ) : (
         <img
-          key={index}
+          key={current}
           src={item.url}
           alt={item.title || ''}
           style={{

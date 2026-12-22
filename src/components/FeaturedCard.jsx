@@ -3,28 +3,28 @@ import { useFeaturedContent } from '../hooks/useFeaturedContent'
 import { useSettings } from '../contexts/SettingsContext'
 
 // ─── Image box with fallback ──────────────────────────────────────────────────
-function ImageBox({ image, fallback }) {
-  const [failed, setFailed] = useState(false)
-  useEffect(() => { setFailed(false) }, [image])
+function ImageBox({ image, imageSmall, fallback }) {
+  const [src, setSrc] = useState(image)
+  useEffect(() => { setSrc(image) }, [image])
 
   return (
     <div style={{
-      width: '42%', flexShrink: 0,
-      overflow: 'hidden', background: '#e5e7eb',
+      flex: '1 1 0', minHeight: '40%',
+      overflow: 'hidden', background: '#eef2f7',
       position: 'relative',
     }}>
-      {image && !failed ? (
+      {src ? (
         <img
-          src={image}
+          src={src}
           alt=""
           referrerPolicy="no-referrer"
           style={{
             position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
             width: '100%', height: '100%',
-            objectFit: 'cover', objectPosition: 'top center',
-            display: 'block',
+            objectFit: 'contain', display: 'block',
           }}
-          onError={() => setFailed(true)}
+          // large size missing → the original → the emoji
+          onError={() => setSrc(src !== imageSmall && imageSmall ? imageSmall : null)}
         />
       ) : (
         <div style={{
@@ -136,12 +136,12 @@ export default function FeaturedCard() {
       }}>
         <span style={{
           color: style.text ?? '#fff',
-          fontWeight: 800, fontSize: '1.05rem', letterSpacing: '0.04em',
+          fontWeight: 800, fontSize: '1.5rem', letterSpacing: '0.04em',
         }}>
           {item.source}
         </span>
         <span style={{
-          fontSize: '1.3rem',
+          fontSize: '1.5rem',
           paddingRight: '0.6rem',
           borderRight: `1px solid ${style.text ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.3)'}`,
           lineHeight: 1,
@@ -150,35 +150,36 @@ export default function FeaturedCard() {
         </span>
       </div>
 
-      {/* ── Body: image (right) + text (left), RTL ── */}
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', direction: 'rtl' }}>
+      {/* ── Body: image on top, text below ── */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, direction: 'rtl' }}>
 
         {/* Image */}
         <ImageBox
           image={item.image}
+          imageSmall={item.imageSmall}
           fallback={item.source === 'נולדו היום' ? '🎂' : '📰'}
         />
 
         {/* Text */}
         <div style={{
-          flex: 1, padding: '0.95rem 1.1rem',
-          display: 'flex', flexDirection: 'column', justifyContent: 'center',
-          gap: '0.55rem', overflow: 'hidden',
+          flex: '0 1 auto', padding: '0.8rem 1.1rem',
+          display: 'flex', flexDirection: 'column',
+          gap: '0.4rem', overflow: 'hidden',
         }}>
 
           {/* Title + birth year */}
           <div>
             <div style={{
-              fontWeight: 800, fontSize: '1.25rem',
+              fontWeight: 800, fontSize: '1.55rem',
               color: 'var(--color-primary)', lineHeight: 1.3,
               display: '-webkit-box',
-              WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+              WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
             }}>
               {item.title}
             </div>
             {item.birthYear && (
               <div style={{
-                fontSize: '0.82rem', color: '#9ca3af',
+                fontSize: '1rem', color: '#9ca3af',
                 fontWeight: 500, marginTop: '0.22rem', letterSpacing: '0.03em',
               }}>
                 יליד/ה {item.birthYear}
@@ -189,10 +190,10 @@ export default function FeaturedCard() {
           {/* Description */}
           {item.description && (
             <div style={{
-              fontSize: '1rem', color: 'var(--color-charcoal)',
-              lineHeight: 1.7,
+              fontSize: '1.2rem', color: 'var(--color-charcoal)',
+              lineHeight: 1.5,
               display: '-webkit-box',
-              WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+              WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
             }}>
               {item.description}
             </div>

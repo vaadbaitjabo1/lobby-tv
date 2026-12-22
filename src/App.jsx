@@ -59,7 +59,7 @@ function AppContent({ tvMode }) {
           display: 'flex',
           alignItems: 'center',
           gap: '1.2rem',
-          padding: '1.3rem 1.8rem',
+          padding: '0.9rem 1.8rem',
           borderBottom: '1px solid rgba(13,45,107,0.1)',
           flexShrink: 0,
           background: 'var(--color-primary)',
@@ -67,14 +67,14 @@ function AppContent({ tvMode }) {
           <IsraelFlag compact />
           <div style={{ lineHeight: 1.25 }}>
             <div style={{
-              fontSize: '1rem', fontWeight: 500,
-              color: 'rgba(255,255,255,0.65)',
+              fontSize: '1.45rem', fontWeight: 500,
+              color: 'rgba(255,255,255,0.75)',
               letterSpacing: '0.14em', textTransform: 'uppercase',
               marginBottom: '0.2rem',
             }}>
               ברוכים הבאים
             </div>
-            <div style={{ fontSize: '2.6rem', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: '3.5rem', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>
               ז׳בוטינסקי 1, אזור
             </div>
           </div>
