@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { supabase } from '../lib/supabase'
 
 const YNET_RSS        = 'https://www.ynet.co.il/Integration/StoryRss2.xml'
 const RSS2JSON        = url => `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`
@@ -7,7 +8,6 @@ const REFRESH_NEWS_MS = 30 * 60 * 1000
 const REFRESH_MKT_MS  =  5 * 60 * 1000
 const RETRY_MS        =  3 * 60 * 1000
 const CACHE_KEY       = 'lobby_news_cache'
-const MARKET_EVERY    = 5   // show the market block after every N headlines
 
 const MARKET_API = 'https://api-v2.appdeploy.ai/app/e52860b99a4f4b8c84/api/market-data'
 const FX_API     = 'https://open.er-api.com/v6/latest/USD'
@@ -42,37 +42,63 @@ function saveCache(items) {
   } catch {}
 }
 
-const MARKET_SEPARATOR = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="opacity:.5">◆</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'
-
 const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-function formatQuote(q) {
-  const isFX  = q.symbol.includes('ILS')
-  const price = isFX
-    ? '₪' + q.price.toFixed(3)
-    : Math.round(q.price).toLocaleString('en-US')
+// Currency pairs share one slide; every index gets its own
+const CURRENCIES = {
+  USDILS: '<span style="color:#4ade80">$</span>',
+  EURILS: '<span style="color:#f59e0b">€</span>',
+  GBPILS: '<span style="color:#93c5fd">£</span>',
+}
+const fxKey = q => q.symbol.replace('=X', '')
 
-  let changePart = ''
-  if (q.change != null) {
-    const isPos = q.change >= 0
-    const arrow = isPos ? '▲' : '▼'
-    const pct   = Math.abs(q.change).toFixed(1) + '%'
-    const color = isPos ? '#4ade80' : '#f87171'
-    changePart  = ` <span style="color:${color}">${arrow}${pct}</span>`
-  }
+const ltr = (text, style = '') =>
+  `<span style="direction:ltr;unicode-bidi:isolate;display:inline-block;${style}">${text}</span>`
 
-  if (q.symbol === 'USDILS' || q.symbol === 'USDILS=X') {
-    return `<span dir="ltr">${escHtml(price)}${changePart} : <span style="color:#4ade80">$</span> 💵</span>`
+function changeHtml(change) {
+  if (change == null) return ''
+  const up = change >= 0
+  return ltr(`${up ? '▲' : '▼'}${Math.abs(change).toFixed(1)}%`, `color:${up ? '#4ade80' : '#f87171'};margin-right:.4em`)
+}
+
+function indexSlide(q) {
+  return {
+    type: 'market',
+    at: q.time,
+    html: escHtml(q.label) + ltr(Math.round(q.price).toLocaleString('en-US'), 'margin-right:.6em') + changeHtml(q.change),
   }
-  if (q.symbol === 'EURILS' || q.symbol === 'EURILS=X') {
-    return `<span dir="ltr">${escHtml(price)}${changePart} : <span style="color:#f59e0b">€</span> 💶</span>`
+}
+
+function fxSlide(quotes) {
+  const parts = quotes.map((q, i) =>
+    `<span style="display:inline-block;${i ? 'margin-right:1.2em' : ''}">${CURRENCIES[fxKey(q)]}${ltr(q.price.toFixed(3), 'margin-right:.3em')}</span>`)
+  return { type: 'market', at: null, html: parts.join('') }
+}
+
+function marketSlides(quotes) {
+  const fx = quotes.filter(q => CURRENCIES[fxKey(q)])
+  const slides = quotes.filter(q => !CURRENCIES[fxKey(q)]).map(indexSlide)
+  if (fx.length) slides.push(fxSlide(fx))
+  return slides
+}
+
+// Our Supabase Edge Function (supabase/functions/lobby-feed). Null when unavailable.
+let feedRequest = null
+function fetchFeed() {
+  // news and market ask at the same moment on load: share one request
+  if (!feedRequest) {
+    feedRequest = supabase.functions.invoke('lobby-feed', { method: 'GET' })
+      .then(({ data, error }) => (error ? null : data))
+      .catch(() => null)
+      .then(data => { feedRequest = null; return data })
   }
-  const changeLeft = changePart ? changePart.trimStart() + ' ' : ''
-  return `<span dir="ltr">${changeLeft}${escHtml(price)} : ${escHtml(q.label)} 📈</span>`
+  return feedRequest
 }
 
 async function fetchMarket() {
-  // ניסיון ראשון: AppDeploy backend (ת"א 35 + S&P + דולר + יורו)
+  const feed = await fetchFeed()
+  if (feed?.market?.length) return feed.market
+  // ניסיון שני: AppDeploy backend (ת"א 35 + S&P + דולר + יורו)
   try {
     const data = await fetch(MARKET_API).then(r => r.json())
     if (Array.isArray(data) && data.length) return data
@@ -90,11 +116,19 @@ async function fetchMarket() {
 
 export function useNewsTicker() {
   const [headlines,   setHeadlines]   = useState(loadCache)
-  const [marketItems, setMarketItems] = useState([])
-  const [marketAt,    setMarketAt]    = useState(null)
+  const [quotes,      setQuotes]      = useState([])
   const retryRef = useRef(null)
 
+  function applyNews(items) {
+    setHeadlines(items)
+    saveCache(items)
+    if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null }
+  }
+
   async function fetchNews() {
+    const feed = await fetchFeed()
+    if (feed?.news?.length) return applyNews(feed.news)
+
     try {
       // ?t= busts rss2json's server-side cache (otherwise it can serve hours-old items)
       const data = await fetch(RSS2JSON(`${YNET_RSS}?t=${Date.now()}`)).then(r => r.json())
@@ -103,9 +137,7 @@ export function useNewsTicker() {
         .filter(i => i.title)
         .map(i => ({ title: i.title, at: parseRss2jsonDate(i.pubDate) }))
         .slice(0, 20)
-      setHeadlines(result)
-      saveCache(result)
-      if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null }
+      applyNews(result)
       return
     } catch {}
 
@@ -115,9 +147,7 @@ export function useNewsTicker() {
       try { json = JSON.parse(text) } catch { throw new Error('allorigins non-json') }
       const items = parseXmlItems(json.contents ?? '').slice(0, 20)
       if (!items.length) throw new Error('empty')
-      setHeadlines(items)
-      saveCache(items)
-      if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null }
+      applyNews(items)
     } catch {
       if (!retryRef.current) {
         retryRef.current = setTimeout(() => { retryRef.current = null; fetchNews() }, RETRY_MS)
@@ -127,8 +157,10 @@ export function useNewsTicker() {
 
   async function refreshMarket() {
     try {
-      const quotes = await fetchMarket()
-      if (quotes.length) { setMarketItems(quotes.map(formatQuote)); setMarketAt(Date.now()) }
+      const result = await fetchMarket()
+      const now = Date.now()
+      // sources without a quote time: use the fetch time
+      if (result.length) setQuotes(result.map(q => ({ ...q, time: q.time ?? now })))
     } catch { /* טיקר ממשיך בלי שערים */ }
   }
 
@@ -144,15 +176,8 @@ export function useNewsTicker() {
     }
   }, [])
 
-  // Slides: headlines, with the whole market block (indices + USD + EUR) as one slide after every 5 headlines
-  const slides = []
-  const marketSlide = marketItems.length
-    ? { type: 'market', html: marketItems.join(MARKET_SEPARATOR), at: marketAt }
-    : null
-  headlines.forEach((h, i) => {
-    slides.push({ type: 'news', html: escHtml(h.title), at: h.at })
-    if (marketSlide && ((i + 1) % MARKET_EVERY === 0 || i === headlines.length - 1)) slides.push(marketSlide)
-  })
-  if (marketSlide && !headlines.length) slides.push(marketSlide)
-  return slides
+  return {
+    news:   headlines.map(h => ({ type: 'news', html: escHtml(h.title), at: h.at })),
+    market: marketSlides(quotes),
+  }
 }

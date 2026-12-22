@@ -3,7 +3,7 @@ import { useNewsTicker } from '../hooks/useNewsTicker'
 
 // How long each slide stays on screen
 const NEWS_MS   = 4000   // each headline
-const MARKET_MS = 5000   // market block (indices + USD + EUR)
+const MARKET_MS = 5000   // each index / the currencies
 const ANIM_MS   = 700    // push-up transition
 
 // New slide pushes the old one up. translate3d keeps it GPU-composited on TV browsers.
@@ -41,10 +41,10 @@ function Slide({ slide, anim }) {
       top: 0, right: 0, bottom: 0, left: 0,
       display: 'flex',
       alignItems: 'center',
-      justifyContent: 'flex-start',
-      padding: '0 1.6rem',
+      justifyContent: isMarket ? 'center' : 'flex-start',
+      padding: isMarket ? '0 0.6rem' : '0 1.6rem',
       color: '#ffffff',
-      fontSize: isMarket ? '1.55rem' : '1.45rem',
+      fontSize: '1.45rem',
       fontWeight: isMarket ? 600 : 500,
       lineHeight: 1.25,
       willChange: 'transform, opacity',
@@ -65,9 +65,8 @@ function Slide({ slide, anim }) {
   )
 }
 
-export default function NewsTicker() {
-  const slides = useNewsTicker()
-
+// Shows one slide at a time, pushing the previous one up
+function Rotator({ slides, hold, placeholder }) {
   const slidesRef = useRef(slides)
   slidesRef.current = slides
   const idxRef = useRef(0)
@@ -85,17 +84,16 @@ export default function NewsTicker() {
 
   // Advance to the next slide after the current one has had its time
   useEffect(() => {
-    if (!view.cur || slides.length < 2) return
-    const hold = view.cur.type === 'market' ? MARKET_MS : NEWS_MS
+    if (!view.cur) return
     const id = setTimeout(() => {
       const list = slidesRef.current
-      if (list.length < 2) return
+      if (!list.length) return
       idxRef.current = (idxRef.current + 1) % list.length
       const next = list[idxRef.current]
-      setView(v => ({ cur: next, prev: v.cur, k: v.k + 1 }))
+      setView(v => ({ cur: next, prev: list.length > 1 ? v.cur : null, k: v.k + 1 }))
     }, hold)
     return () => clearTimeout(id)
-  }, [view.k, view.cur, slides.length])
+  }, [view.k, view.cur, hold])
 
   // Drop the old slide once it has finished leaving
   useEffect(() => {
@@ -103,6 +101,34 @@ export default function NewsTicker() {
     const id = setTimeout(() => setView(v => ({ ...v, prev: null })), ANIM_MS + 100)
     return () => clearTimeout(id)
   }, [view.k, view.prev])
+
+  if (!view.cur) return <Slide slide={{ type: 'news', html: placeholder }} anim={null} />
+
+  return (
+    <>
+      {view.prev && <Slide key={`s${view.k - 1}`} slide={view.prev} anim="out" />}
+      <Slide key={`s${view.k}`} slide={view.cur} anim={view.prev ? 'in' : null} />
+    </>
+  )
+}
+
+const labelStyle = {
+  flexShrink: 0,
+  color: '#ffffff',
+  fontWeight: 900,
+  fontSize: '1.4rem',
+  padding: '0 1.4rem',
+  height: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  letterSpacing: '0.05em',
+  zIndex: 1,
+}
+
+const areaStyle = { overflow: 'hidden', height: '100%', position: 'relative' }
+
+export default function NewsTicker() {
+  const { news, market } = useNewsTicker()
 
   return (
     <footer style={{
@@ -116,39 +142,19 @@ export default function NewsTicker() {
     }}>
       <style>{TICKER_KEYFRAMES}</style>
 
-      {/* Label */}
-      <div style={{
-        flexShrink: 0,
-        background: 'var(--color-accent)',
-        color: '#ffffff',
-        fontWeight: 900,
-        fontSize: '1.4rem',
-        padding: '0 1.8rem',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        letterSpacing: '0.05em',
-        zIndex: 1,
-        boxShadow: '4px 0 12px rgba(0,0,0,0.3)',
-      }}>
+      {/* RTL: news on the right, markets on the left */}
+      <div style={{ ...labelStyle, background: 'var(--color-accent)', boxShadow: '-4px 0 12px rgba(0,0,0,0.3)' }}>
         חדשות
       </div>
+      <div style={{ ...areaStyle, flex: '1 1 0', minWidth: 0 }}>
+        <Rotator slides={news} hold={NEWS_MS} placeholder="טוען חדשות…" />
+      </div>
 
-      {/* Slide area */}
-      <div style={{
-        flex: 1,
-        overflow: 'hidden',
-        height: '100%',
-        position: 'relative',
-      }}>
-        {view.cur ? (
-          <>
-            {view.prev && <Slide key={`s${view.k - 1}`} slide={view.prev} anim="out" />}
-            <Slide key={`s${view.k}`} slide={view.cur} anim={view.k > 0 ? 'in' : null} />
-          </>
-        ) : (
-          <Slide slide={{ type: 'news', html: 'טוען חדשות…' }} anim={null} />
-        )}
+      <div style={{ ...areaStyle, flex: '0 0 30%', background: 'rgba(0,0,0,0.25)' }}>
+        <Rotator slides={market} hold={MARKET_MS} placeholder="טוען מדדים…" />
+      </div>
+      <div style={{ ...labelStyle, background: 'var(--color-accent)', boxShadow: '4px 0 12px rgba(0,0,0,0.3)' }}>
+        שווקים
       </div>
     </footer>
   )
