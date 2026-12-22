@@ -1,110 +1,100 @@
 # Lobby TV — מצב הפרויקט
 
+**עודכן: 23.12.2026.** זה מקור האמת לפרויקט. (`lobby-tv.txt` ישן.)
+בתחילת שיחה חדשה: לקרוא קובץ זה, ואת `NOTES.local.md` אם קיים (לא עולה ל-GitHub).
+
 ## מה זה
-מסך לובי לבניין ז׳בוטינסקי 1, אזור (76 דיירים). מוצג על 2 טלוויזיות חכמות.
-`npm run dev` → http://localhost:517x/lobby-tv/
-סימולציית שבת: `?sim=shabbat`
+מסך לובי לבניין ז׳בוטינסקי 1, אזור. מוצג על טלוויזיות (סמסונג, TCL, Haier) וסטרימרים.
+
+| | |
+|---|---|
+| אתר לטלוויזיה (בלי סמן עכבר) | https://vaadbaitjabo1.github.io/lobby-tv/#/tv |
+| אתר רגיל | https://vaadbaitjabo1.github.io/lobby-tv/ |
+| ניהול | https://vaadbaitjabo1.github.io/lobby-tv/#/admin |
+| בדיקת מצב שבת | https://vaadbaitjabo1.github.io/lobby-tv/#/tv?sim=shabbat |
+| ריפו (ציבורי — בלי סודות!) | https://github.com/vaadbaitjabo1/lobby-tv |
+| אתר מקור ישן (AppDeploy) | https://e52860b99a4f4b8c84.v2.appdeploy.ai/ |
 
 ## Stack
-React + Vite + Tailwind (ללא קלאסים — inline styles בלבד) + Supabase + GitHub Pages
+React 18 + Vite 6, inline styles בלבד, HashRouter, Supabase, GitHub Pages.
 
-## Layout (App.jsx)
-```
-┌─────────────────────────────────────┐
-│  Gallery (right 50%) │ Info Panel   │
-│                      │  (left 50%)  │
-│                      │──────────────│
-│                      │ [Header row] │
-│                      │ IsraelFlag + │
-│                      │ "ז׳בוטינסקי 1"│
-│                      │ ClockDate +  │
-│                      │ Weather      │
-│                      │──────────────│
-│                      │ FeaturedCard │ Announcements │
-│                      │──────────────│
-│                      │ ShabbatPanel/BusinessPromo │ QRBox │
-├─────────────────────────────────────┤
-│           NewsTicker (footer)        │
-└─────────────────────────────────────┘
-```
-RTL: בגריד, הילד הראשון ב-DOM = ימין ויזואלית.
+## מבנה המסך (`src/App.jsx`, RTL)
+- **כותרת:** דגל + "ז׳בוטינסקי 1, אזור" (ימין), שעה/תאריך עברי ולועזי + מזג אוויר (שמאל).
+- **עמודה ימנית:** גלריה (תמונות וסרטוני YouTube).
+- **עמודה אמצעית:** הודעות לדיירים + כרטיס מתחלף (ספורט / כלכלה / נולדו היום).
+- **עמודה שמאלית:** עסקים של דיירים (בשבת: לוח שבת) + QR לחברת הניהול.
+- **תחתית:** שני כרטיסים בהירים — חדשות (ימין) ושווקים (שמאל).
 
-## קומפוננטות מרכזיות
+## התנהגות שהמשתמש ביקש — לא לשנות בלי לבקש
+- **חדשות:** כותרת נדחפת למעלה כל 4 שנ׳. פורמט `HH:MM : כותרת`, **שעת הפרסום במקור** (לא שעת המשיכה, בלי המילה "עודכן").
+- **שווקים:** כל מדד לבד 5 שנ׳, **בלי שעה**; דולר/יורו/ליש"ט יחד. מדדים: ת"א 35, ת"א 125, S&P 500, נאסד"ק, דאו, דאקס.
+- **עיצוב הטיקר:** התוויות ("חדשות", "שווקים") בצד ימין של כל כרטיס, רווח ביניהם, רקע תכלת בהיר (לא כחול כהה).
+- **סרטונים:** כל סרטון עד סופו ואז הבא; מתנגן ישירות מקישור YouTube שמוזן בניהול.
+- **תמונות במבזקים:** תמונה שלמה וחדה מעל הטקסט (לא חתוכה).
+- **כותרות:** גדולות, קריאות מרחוק בטלוויזיה.
+- **שבת:** אוטומטי משישי 07:00 עד שבת 21:00.
+- **נולדו היום:** הלוגיקה של האתר הישן (AppDeploy) — המשתמש אוהב אותה.
 
+## מקורות מידע
+| מה | ראשי | גיבוי |
+|---|---|---|
+| חדשות | `lobby-feed` (ynet RSS 2) | rss2json → allorigins (rss2json עלול להיות ישן בשעות) |
+| מדדים ומט"ח | `lobby-feed` (Yahoo Finance) | AppDeploy `/api/market-data` → open.er-api |
+| ספורט / כלכלה | `lobby-feed` (ynet RSS 3 / 6) | rss2json |
+| נולדו היום | `lobby-feed` → AppDeploy `/api/born-today` | ויקיפדיה העברית (בתוך הפונקציה) |
+| פרשה וזמנים | HebCal + ויקיפדיה (ישירות) | טבלת תקצירים ב-`ShabbatPanel.jsx` |
+| מזג אוויר | OpenWeather (ישירות) | — |
+| תוכן הניהול | Supabase: `settings`, `gallery`, `announcements`, `businesses` (realtime + כל 30 שנ׳) | — |
+
+רענון: חדשות ומבזקים כל 30 דק׳, מדדים כל 5 דק׳, מזג אוויר כל 10 דק׳.
+
+## Supabase Edge Function `lobby-feed`
+- קוד: `supabase/functions/lobby-feed/index.ts`. פרויקט Supabase בשם `lobby-tv`.
+- **push ל-GitHub לא מעדכן את הפונקציה.** אחרי שינוי: להעתיק את הקובץ → Supabase Dashboard → Edge Functions → `lobby-feed` → להדביק (Ctrl+A, Ctrl+V) → Deploy.
+- העתקה ללוח:
+  ```powershell
+  Get-Content -Raw -Encoding utf8 "C:\Alon\Claude\lobby-tv\supabase\functions\lobby-feed\index.ts" | Set-Clipboard
+  ```
+- בדיקה מקומית: Node 24 יכול להריץ את הקובץ אם מגדירים `globalThis.Deno = { serve }` לפני ה-import.
+- **מצב פריסה:** גרסה ראשונה (חדשות + מדדים) פרוסה מ-22.12.2026.
+  הגרסה עם ספורט/כלכלה/נולדו היום **ממתינה לפריסה ידנית**. עד אז האתר משתמש בגיבויים.
+
+## קבצים מרכזיים
 | קובץ | תפקיד |
-|------|--------|
-| `src/components/FeaturedCard.jsx` | כרטיס מתחלף כל 8 שנ׳: ספורט/כלכלה/נולד היום. תמונה 145px + כותרת + תיאור + פס התקדמות |
-| `src/components/Announcements.jsx` | הודעות לדיירים — כותרת ענבר, רקע שמנת |
-| `src/components/ShabbatPanel.jsx` | שישי–שבת: נרות מהבהבים + זמנים + פרשה. כותרת טורקיז |
-| `src/components/BusinessPromo.jsx` | ראשון–חמישי: מקום לעסקים. כותרת ירוק כהה |
-| `src/components/QRBox.jsx` | עמודה ימנית 175px — QR לחברת הניהול. `MANAGEMENT_URL` בשורה 2 |
-| `src/components/NewsTicker.jsx` | פס חדשות תחתון, גובה 4.5rem, פונט 1.3rem |
-| `src/components/Gallery.jsx` | גלריה/וידאו, רקע #000 |
-| `src/components/ClockDate.jsx` | שעה HH:MM (ללא שניות), תאריך. prop: `compact dark` |
-| `src/components/Weather.jsx` | מזג אוויר, עיר: Azor. prop: `compact dark` |
-| `src/components/IsraelFlag.jsx` | דגל, prop: `compact` |
+|---|---|
+| `src/components/NewsTicker.jsx` | טיקר. זמנים: `NEWS_MS`, `MARKET_MS` |
+| `src/hooks/useNewsTicker.js` | חדשות + שווקים, עיצוב שקופיות |
+| `src/lib/feed.js` | קריאה משותפת ל-`lobby-feed` |
+| `src/components/FeaturedCard.jsx`, `src/hooks/useFeaturedContent.js` | כרטיס מתחלף (ספורט › כלכלה › נולדו) |
+| `src/components/Gallery.jsx` | גלריה; `YouTubeSlide` מזהה סוף סרטון (postMessage). תמונה 7 שנ׳ |
+| `src/components/ShabbatPanel.jsx`, `src/hooks/useShabbat.js` | שבת |
+| `src/components/BusinessPromo.jsx`, `QRBox.jsx`, `Announcements.jsx` | עסקים, QR, הודעות |
+| `src/admin/` | ניהול (Supabase Auth: אימייל + סיסמה של משתמש קיים) |
+| `src/polyfills.js`, `vite.config.js` | תמיכה בדפדפני טלוויזיה ישנים |
 
-## Hooks מרכזיים
+לא בשימוש: `Birthdays`, `QRStrip`, `RotatingContent`, `RotatingPanel`, `ShabbatWidget`, `WelcomeBanner`, `YoutubePlayer`.
 
-### `useFeaturedContent.js`
-מביא 3 מקורות במקביל ומערבב:
-- **ספורט**: YNET `StoryRss3.xml` → rss2json
-- **כלכלה**: YNET `StoryRss6.xml` → rss2json
-- **נולדו היום**: Wikipedia REST API ישירות (CORS פתוח)
-  `https://en.wikipedia.org/api/rest_v1/feed/onthisday/births/MM/DD`
-  → 3 אנשים, פילטר: חייב `thumbnail.source` + `extract`
-  → תיאור: 2 משפטים ראשונים מ-`extract` + `(נולד ב-YYYY)` בעברית
+## טלוויזיות — מגבלות חשובות
+- דפדפן סמסונג הציג **מסך לבן** עד שהבנייה הותאמה: `target: chrome56`, סקריפט רגיל (לא module), polyfills.
+- **לא להשתמש** ב-CSS `inset` / `aspect-ratio`. flex `gap` לא עובד בדפדפנים ישנים (רק מצטופף).
+- סטרימרים / Google TV: מומלץ TV Bro או Fully Kiosk. ל-Apple TV אין דפדפן.
+- חשוב לכבות בטלוויזיה שומר מסך / כיבוי אוטומטי.
+- `viewport width=1920` ב-`index.html`.
+- נבדק בסמסונג ביתי של המשתמש — עובד. בלובי עצמו עוד לא נבדק.
 
-**חשוב**: `allorigins.win` השתמשנו בו בעבר כפרוקסי ל-Wikipedia — **לא עובד** (מחזיר HTML). Wikipedia REST API תומך CORS ישירות.
+## פריסה ופיתוח
+- `git push origin main` → GitHub Actions בונה ומפרסם (כ-2 דק׳). כשל בשלב Deploy יכול להיות זמני — commit ריק ו-push שוב.
+- פיתוח: `.claude/launch.json` — `lobby-tv` (dev, 5173), `lobby-tv-dist` (הגרסה הבנויה, 4173).
+- בדיקת רזולוציה: 1920×1080.
+- Keepalive: `.github/workflows/supabase-keepalive.yml` — כל יום, שאילתה אמיתית לטבלת `settings`.
+  GitHub מכבה workflows מתוזמנים אחרי 60 יום בלי commits (המשתמש בחר להשאיר כך).
+- אם התוכן מהניהול נעלם: לבדוק אם פרויקט Supabase ב-Pause → Resume (ה-DNS חוזר אחרי כמה דקות).
 
-### `useShabbat.js`
-- HebCal API: קו רוחב/אורך של אזור
-- `show = true` ביום שישי/שבת, או `?sim=shabbat`
-- לאחר קבלת שם הפרשה → שולף מוויקיפדיה עברית:
-  `https://he.wikipedia.org/api/rest_v1/page/summary/פרשת_{name}`
-  לפרשות כפולות (בהר בחקתי) → ניסיון עם שם ראשון בלבד אם 404
-- מחזיר: `{ show, data: { candles, havdalah, parasha, parashaEn, memo, parashaDesc } }`
-
-### `useNewsTicker.js`
-- rss2json ראשון → fallback: allorigins + XML parse ידני
-- YNET `StoryRss2.xml`
-- מפריד: ` ` × 14 (רווח לא-שובר, לא מתמוטט ב-CSS)
-
-## APIs שנבדקו
-
-| API | סטטוס | הערות |
-|-----|--------|--------|
-| rss2json + YNET | ✅ | StoryRss3=ספורט, StoryRss6=כלכלה |
-| Sport5 RSS | ❌ | חסום ב-rss2json |
-| Globes RSS | ❌ | חסום ב-rss2json |
-| Wikipedia EN onthisday | ✅ | CORS פתוח, ישירות |
-| Wikipedia HE summary | ✅ | CORS פתוח, ישירות |
-| allorigins.win | ⚠️ | לפעמים מחזיר HTML — לא לסמוך עליו |
-| HebCal shabbat | ✅ | מחזיר שם פרשה עם מקף עברי U+05BE |
-| qrserver.com | ✅ | QR code image |
-
-## בעיות שנפתרו
-
-**מקף עברי בפרשה**: HebCal מחזיר `"פרשת בהר־בחקתי"` עם U+05BE (MAQAF). פונקציית `normalizeParasha` ב-ShabbatPanel: מחליפה מקף ברווח *לפני* הסרת ניקוד (כי 0x05BE בטווח הניקוד).
-
-**תמונות YNET ספורט**: `thumbnail` ריק ב-rss2json. תמונות מוטמעות ב-`content` HTML. `extractImage()` מחלץ עם regex על שדה `content`.
-
-**רווחים בטיקר**: רווח רגיל מתמוטט ב-CSS. פתרון: ` ` (non-breaking space).
-
-## GitHub / Deployment
-
-- **ריפו:** https://github.com/vaadbaitjabo1/lobby-tv
-- **אתר חי:** https://vaadbaitjabo1.github.io/lobby-tv/
-- **דחיפה:** `git push origin main` ← האתר מתעדכן אוטומטית תוך ~2 דקות
-- **Remote URL כולל טוקן** (כך עובד ה-push): `https://ghp_...@github.com/vaadbaitjabo1/lobby-tv.git`
-- **Secrets ב-GitHub Actions:** `SUPABASE_ANON_KEY`, `OPENWEATHER_KEY`, `ADMIN_PASSWORD`
-- **Keepalive:** `.github/workflows/supabase-keepalive.yml` — כל ראשון 09:00 ישראל
-- **Deploy:** `.github/workflows/deploy.yml` — בונה `dist/` ומעלה ל-Pages בכל push ל-main
-
-## מה נשאר / TODO
-- [ ] `QRBox.jsx` שורה 2: `MANAGEMENT_URL` — לעדכן ל-URL האמיתי של חברת הניהול
-- [ ] Gallery — עדיין placeholder, צריך Supabase + מחזור תמונות/וידאו
-- [ ] Announcements — חיבור ל-Supabase (טבלת `announcements`)
-- [ ] BusinessPromo — תוכן אמיתי (עסקים מהטבלה)
-- [ ] Admin panel `/admin`
-- [ ] לחבר את הטלוויזיות בלובי לכתובת https://vaadbaitjabo1.github.io/lobby-tv/
+## פתוח
+- [ ] לפרוס את הגרסה החדשה של `lobby-feed`.
+- [ ] בדיקה בטלוויזיות הלובי: צליל, חיתוכים, כיבוי אוטומטי, חזרה אחרי הפסקת חשמל.
+- [ ] העלאת MP4 בניהול אפשרית אבל המסך לא מציג וידאו שאינו YouTube.
+- [ ] שדה "YouTube playlist" בהגדרות הניהול לא משפיע על המסך.
+- [ ] ניהול בטלפון — לבדוק שהרוחב 1920 לא מקטין אותו מדי.
+- [ ] לשקול זמן מקסימלי לסרטון (סרטון ארוך מעכב את הבאים).
+- [ ] QR של חברת הניהול — מוגדר בניהול; ברירת המחדל בקוד היא מספר דמה.
