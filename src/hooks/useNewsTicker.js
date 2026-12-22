@@ -46,9 +46,9 @@ const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repl
 
 // Currency pairs share one slide; every index gets its own
 const CURRENCIES = {
-  USDILS: '<span style="color:#4ade80">$</span>',
-  EURILS: '<span style="color:#f59e0b">€</span>',
-  GBPILS: '<span style="color:#93c5fd">£</span>',
+  USDILS: '<span style="color:#15803d">$</span>',
+  EURILS: '<span style="color:#b45309">€</span>',
+  GBPILS: '<span style="color:#1d4ed8">£</span>',
 }
 const fxKey = q => q.symbol.replace('=X', '')
 
@@ -58,13 +58,12 @@ const ltr = (text, style = '') =>
 function changeHtml(change) {
   if (change == null) return ''
   const up = change >= 0
-  return ltr(`${up ? '▲' : '▼'}${Math.abs(change).toFixed(1)}%`, `color:${up ? '#4ade80' : '#f87171'};margin-right:.4em`)
+  return ltr(`${up ? '▲' : '▼'}${Math.abs(change).toFixed(1)}%`, `color:${up ? '#15803d' : '#dc2626'};margin-right:.4em`)
 }
 
 function indexSlide(q) {
   return {
     type: 'market',
-    at: q.time,
     html: escHtml(q.label) + ltr(Math.round(q.price).toLocaleString('en-US'), 'margin-right:.6em') + changeHtml(q.change),
   }
 }
@@ -72,7 +71,7 @@ function indexSlide(q) {
 function fxSlide(quotes) {
   const parts = quotes.map((q, i) =>
     `<span style="display:inline-block;${i ? 'margin-right:1.2em' : ''}">${CURRENCIES[fxKey(q)]}${ltr(q.price.toFixed(3), 'margin-right:.3em')}</span>`)
-  return { type: 'market', at: null, html: parts.join('') }
+  return { type: 'market', html: parts.join('') }
 }
 
 function marketSlides(quotes) {
@@ -158,9 +157,7 @@ export function useNewsTicker() {
   async function refreshMarket() {
     try {
       const result = await fetchMarket()
-      const now = Date.now()
-      // sources without a quote time: use the fetch time
-      if (result.length) setQuotes(result.map(q => ({ ...q, time: q.time ?? now })))
+      if (result.length) setQuotes(result)
     } catch { /* טיקר ממשיך בלי שערים */ }
   }
 

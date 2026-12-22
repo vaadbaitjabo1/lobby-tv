@@ -43,7 +43,7 @@ function Slide({ slide, anim }) {
       alignItems: 'center',
       justifyContent: isMarket ? 'center' : 'flex-start',
       padding: isMarket ? '0 0.6rem' : '0 1.6rem',
-      color: '#ffffff',
+      color: 'var(--color-primary)',
       fontSize: '1.45rem',
       fontWeight: isMarket ? 600 : 500,
       lineHeight: 1.25,
@@ -112,49 +112,56 @@ function Rotator({ slides, hold, placeholder }) {
   )
 }
 
+// Two light cards, each with its label on the right (RTL)
+const cardStyle = {
+  display: 'flex',
+  height: '100%',
+  overflow: 'hidden',
+  background: '#eaf2ff',
+  border: '2px solid var(--color-border)',
+  borderRadius: '0.9rem',
+  boxShadow: '0 3px 12px rgba(13,45,107,0.12)',
+}
+
 const labelStyle = {
   flexShrink: 0,
+  background: 'var(--color-accent)',
   color: '#ffffff',
   fontWeight: 900,
   fontSize: '1.4rem',
   padding: '0 1.4rem',
-  height: '100%',
   display: 'flex',
   alignItems: 'center',
   letterSpacing: '0.05em',
   zIndex: 1,
 }
 
-const areaStyle = { overflow: 'hidden', height: '100%', position: 'relative' }
+const areaStyle = { overflow: 'hidden', position: 'relative' }
 
 export default function NewsTicker() {
   const { news, market } = useNewsTicker()
 
   return (
     <footer style={{
-      height: '4.5rem',
-      background: 'var(--color-primary)',
-      borderTop: '2px solid rgba(255,255,255,0.15)',
+      height: '4.2rem',
+      margin: '0.65rem 0.8rem',
       display: 'flex',
-      alignItems: 'center',
-      overflow: 'hidden',
       flexShrink: 0,
     }}>
       <style>{TICKER_KEYFRAMES}</style>
 
-      {/* RTL: news on the right, markets on the left */}
-      <div style={{ ...labelStyle, background: 'var(--color-accent)', boxShadow: '-4px 0 12px rgba(0,0,0,0.3)' }}>
-        חדשות
-      </div>
-      <div style={{ ...areaStyle, flex: '1 1 0', minWidth: 0 }}>
-        <Rotator slides={news} hold={NEWS_MS} placeholder="טוען חדשות…" />
+      <div style={{ ...cardStyle, flex: '1 1 0', minWidth: 0 }}>
+        <div style={labelStyle}>חדשות</div>
+        <div style={{ ...areaStyle, flex: '1 1 0', minWidth: 0 }}>
+          <Rotator slides={news} hold={NEWS_MS} placeholder="טוען חדשות…" />
+        </div>
       </div>
 
-      <div style={{ ...areaStyle, flex: '0 0 30%', background: 'rgba(0,0,0,0.25)' }}>
-        <Rotator slides={market} hold={MARKET_MS} placeholder="טוען מדדים…" />
-      </div>
-      <div style={{ ...labelStyle, background: 'var(--color-accent)', boxShadow: '4px 0 12px rgba(0,0,0,0.3)' }}>
-        שווקים
+      <div style={{ ...cardStyle, flexShrink: 0, marginRight: '1rem' }}>
+        <div style={labelStyle}>שווקים</div>
+        <div style={{ ...areaStyle, width: '23rem' }}>
+          <Rotator slides={market} hold={MARKET_MS} placeholder="טוען מדדים…" />
+        </div>
       </div>
     </footer>
   )
