@@ -56,8 +56,7 @@ React 18 + Vite 6, inline styles בלבד, HashRouter, Supabase, GitHub Pages.
   Get-Content -Raw -Encoding utf8 "C:\Alon\Claude\lobby-tv\supabase\functions\lobby-feed\index.ts" | Set-Clipboard
   ```
 - בדיקה מקומית: Node 24 יכול להריץ את הקובץ אם מגדירים `globalThis.Deno = { serve }` לפני ה-import.
-- **מצב פריסה:** גרסה ראשונה (חדשות + מדדים) פרוסה מ-22.12.2026.
-  הגרסה עם ספורט/כלכלה/נולדו היום **ממתינה לפריסה ידנית**. עד אז האתר משתמש בגיבויים.
+- **מצב פריסה:** הגרסה המלאה (חדשות, מדדים, ספורט, כלכלה, נולדו היום) פרוסה ונבדקה ב-23.12.2026.
 
 ## קבצים מרכזיים
 | קובץ | תפקיד |
@@ -91,7 +90,6 @@ React 18 + Vite 6, inline styles בלבד, HashRouter, Supabase, GitHub Pages.
 - אם התוכן מהניהול נעלם: לבדוק אם פרויקט Supabase ב-Pause → Resume (ה-DNS חוזר אחרי כמה דקות).
 
 ## פתוח
-- [ ] לפרוס את הגרסה החדשה של `lobby-feed`.
 - [ ] בדיקה בטלוויזיות הלובי: צליל, חיתוכים, כיבוי אוטומטי, חזרה אחרי הפסקת חשמל.
 - [ ] העלאת MP4 בניהול אפשרית אבל המסך לא מציג וידאו שאינו YouTube.
 - [ ] שדה "YouTube playlist" בהגדרות הניהול לא משפיע על המסך.
