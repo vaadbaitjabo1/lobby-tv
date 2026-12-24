@@ -86,4 +86,5 @@ html, body, #root {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   direction: rtl;
+  -webkit-text-size-adjust: 100%;
 }

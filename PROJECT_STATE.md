@@ -1,6 +1,6 @@
 # Lobby TV — מצב הפרויקט
 
-**עודכן: 23.12.2026.** זה מקור האמת לפרויקט. (`lobby-tv.txt` ישן.)
+**עודכן: 24.12.2026.** זה מקור האמת לפרויקט. (`lobby-tv.txt` ישן.)
 בתחילת שיחה חדשה: לקרוא קובץ זה, ואת `NOTES.local.md` אם קיים (לא עולה ל-GitHub).
 
 ## מה זה
@@ -78,13 +78,15 @@ React 18 + Vite 6, inline styles בלבד, HashRouter, Supabase, GitHub Pages.
 - **לא להשתמש** ב-CSS `inset` / `aspect-ratio`. flex `gap` לא עובד בדפדפנים ישנים (רק מצטופף).
 - סטרימרים / Google TV: מומלץ TV Bro או Fully Kiosk. ל-Apple TV אין דפדפן.
 - חשוב לכבות בטלוויזיה שומר מסך / כיבוי אוטומטי.
-- `viewport width=1920` ב-`index.html`.
+- **קנה מידה** (`src/components/ScreenStage.jsx`): המסך מעוצב ל-1920×1080 ומוקטן/מוגדל כיחידה אחת לגודל שהדפדפן מדווח.
+  Haier בלובי דיווח כ-960×540 והכול יצא ענק וחתוך. בתוך התצוגה **לא להשתמש ב-vh/vw** (הם לא עוברים קנה מידה).
+- `viewport width=device-width` ב-`index.html`.
 - נבדק בסמסונג ביתי של המשתמש — עובד. בלובי עצמו עוד לא נבדק.
 
 ## פריסה ופיתוח
 - `git push origin main` → GitHub Actions בונה ומפרסם (כ-2 דק׳). כשל בשלב Deploy יכול להיות זמני — commit ריק ו-push שוב.
 - פיתוח: `.claude/launch.json` — `lobby-tv` (dev, 5173), `lobby-tv-dist` (הגרסה הבנויה, 4173).
-- בדיקת רזולוציה: 1920×1080.
+- בדיקת רזולוציה: 1920×1080 וגם 960×540.
 - Keepalive: `.github/workflows/supabase-keepalive.yml` — כל יום, שאילתה אמיתית לטבלת `settings`.
   GitHub מכבה workflows מתוזמנים אחרי 60 יום בלי commits (המשתמש בחר להשאיר כך).
 - אם התוכן מהניהול נעלם: לבדוק אם פרויקט Supabase ב-Pause → Resume (ה-DNS חוזר אחרי כמה דקות).

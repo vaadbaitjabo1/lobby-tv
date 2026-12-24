@@ -9,6 +9,7 @@ import FeaturedCard from './components/FeaturedCard'
 import ShabbatPanel from './components/ShabbatPanel'
 import BusinessPromo from './components/BusinessPromo'
 import QRBox from './components/QRBox'
+import ScreenStage from './components/ScreenStage'
 import { useShabbat } from './contexts/ShabbatContext'
 import { SettingsProvider } from './contexts/SettingsContext'
 import { ShabbatProvider } from './contexts/ShabbatContext'
@@ -31,8 +32,8 @@ function AppContent({ tvMode }) {
 
   return (
     <div style={{
-      width: '100vw',
-      height: '100vh',
+      width: '100%',
+      height: '100%',
       display: 'grid',
       gridTemplateRows: '1fr auto',
       overflow: 'hidden',
@@ -151,7 +152,9 @@ export default function App({ tvMode = false }) {
   return (
     <SettingsProvider>
       <ShabbatProvider>
-        <AppContent tvMode={tvMode} />
+        <ScreenStage>
+          <AppContent tvMode={tvMode} />
+        </ScreenStage>
       </ShabbatProvider>
     </SettingsProvider>
   )

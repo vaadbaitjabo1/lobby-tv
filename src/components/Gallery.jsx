@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useContext } from 'react'
+import { StageScale } from './ScreenStage'
 import { useGallery } from '../hooks/useGallery'
 
 function getYouTubeId(url) {
@@ -44,6 +45,10 @@ function YouTubeSlide({ videoId, loop, title, onDone }) {
   const frameRef = useRef(null)
   const onDoneRef = useRef(onDone)
   onDoneRef.current = onDone
+  // YouTube picks quality from the player's own size, so size it in real screen
+  // pixels and scale it back up, undoing the stage scale
+  const scale = useContext(StageScale)
+  const playerH = 1200 * scale
 
   useEffect(() => {
     const startedAt = Date.now()
@@ -110,9 +115,9 @@ function YouTubeSlide({ videoId, loop, title, onDone }) {
         position: 'absolute',
         top: '50%',
         left: '50%',
-        height: 'calc(100vh + 120px)',
-        width: 'calc((100vh + 120px) * 16 / 9)',
-        transform: 'translate(-50%, -50%)',
+        height: playerH,
+        width: playerH * 16 / 9,
+        transform: `translate(-50%, -50%) scale(${1 / scale})`,
         border: 'none',
       }}
     />
