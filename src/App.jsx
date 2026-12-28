@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import ClockDate from './components/ClockDate'
 import Weather from './components/Weather'
 import NewsTicker from './components/NewsTicker'
-import IsraelFlag from './components/IsraelFlag'
+import WavingFlag from './components/WavingFlag'
 import Gallery from './components/Gallery'
 import Announcements from './components/Announcements'
 import FeaturedCard from './components/FeaturedCard'
@@ -57,15 +57,15 @@ function AppContent({ tvMode }) {
 
         {/* ── כותרת ── */}
         <div style={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)',   // keeps the flag dead centre
           alignItems: 'center',
-          gap: '1.2rem',
-          padding: '0.9rem 1.8rem',
+          height: '10rem',
+          padding: '0 1.8rem',
           borderBottom: '1px solid rgba(13,45,107,0.1)',
           flexShrink: 0,
           background: 'var(--color-primary)',
         }}>
-          <IsraelFlag compact />
           <div style={{ lineHeight: 1.25 }}>
             <div style={{
               fontSize: '1.45rem', fontWeight: 500,
@@ -79,10 +79,12 @@ function AppContent({ tvMode }) {
               ז׳בוטינסקי 1, אזור
             </div>
           </div>
-          <div style={{ flex: 1 }} />
-          <ClockDate dark compact />
-          <div style={{ width: '1px', height: '3.5rem', background: 'rgba(255,255,255,0.2)', flexShrink: 0 }} />
-          <Weather dark compact />
+          <WavingFlag />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+            <ClockDate dark compact />
+            <div style={{ width: '1px', height: '3.5rem', background: 'rgba(255,255,255,0.2)', flexShrink: 0, margin: '0 1.2rem' }} />
+            <Weather dark compact />
+          </div>
         </div>
 
         {/* ── 3 עמודות ── */}
