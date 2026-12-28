@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useBusinesses } from '../hooks/useBusinesses'
 import { useSettings } from '../contexts/SettingsContext'
 
@@ -62,41 +62,18 @@ export default function BusinessPromo() {
         </div>
       )}
 
-      {/* תוכן — עסק פעיל: 1/3 טקסט + 2/3 תמונה */}
+      {/* תוכן — עסק פעיל: טקסט למעלה, תמונה למטה */}
       {businesses.length > 0 && (
         <div style={{
           flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden',
           opacity: visible ? 1 : 0, transition: 'opacity 0.4s ease',
         }}>
 
-          {/* טקסט — שליש עליון */}
-          <div style={{
-            flex: '0 0 33%', overflow: 'hidden',
-            padding: '0.7rem 1rem',
-            display: 'flex', flexDirection: 'column', justifyContent: 'center',
-            gap: '0.3rem', direction: 'rtl',
-            borderBottom: '1px solid #e5e7eb',
-          }}>
-            <div style={{ fontWeight: 800, fontSize: '1.3rem', color: '#0891b2', lineHeight: 1.25 }}>
-              {biz.name}
-            </div>
-            {biz.description && (
-              <div style={{
-                fontSize: '0.95rem', color: '#374151', lineHeight: 1.5,
-                display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-              }}>
-                {biz.description}
-              </div>
-            )}
-            {biz.phone && (
-              <div style={{ fontWeight: 700, fontSize: '1.1rem', color: '#1e2330', direction: 'ltr', textAlign: 'right' }}>
-                {biz.phone}
-              </div>
-            )}
-          </div>
+          {/* טקסט — הגופן גדל עד כמה שהמקום מאפשר */}
+          <FittedText biz={biz} />
 
-          {/* תמונה — שני שלישים תחתונים, contain = תמונה מלאה ללא חיתוך */}
-          <div style={{ flex: '0 0 67%', overflow: 'hidden', background: '#f1f5f9', position: 'relative' }}>
+          {/* תמונה — שאר הגובה, contain = תמונה מלאה ללא חיתוך */}
+          <div style={{ flex: '1 1 0', overflow: 'hidden', background: '#f1f5f9', position: 'relative' }}>
             {biz.image_url ? (
               <img
                 src={biz.image_url}
@@ -129,6 +106,62 @@ export default function BusinessPromo() {
         </div>
       )}
 
+    </div>
+  )
+}
+
+// Name and phone grow as large as the box allows, on any screen
+function FittedText({ biz }) {
+  const boxRef = useRef(null)
+
+  useLayoutEffect(() => {
+    function fits(box, size) {
+      box.style.fontSize = size + 'px'
+      let height = 0
+      for (const el of box.children) {
+        if (el.scrollWidth > el.clientWidth + 1) return false
+        height += el.offsetHeight
+      }
+      const name = box.children[0]
+      if (name.offsetHeight > parseFloat(getComputedStyle(name).lineHeight) * 2 + 2) return false
+      return height <= box.clientHeight - 12
+    }
+    function fit() {
+      const box = boxRef.current
+      if (!box) return
+      let low = 8, high = 60
+      while (high - low > 0.5) {
+        const mid = (low + high) / 2
+        if (fits(box, mid)) low = mid
+        else high = mid
+      }
+      box.style.fontSize = low + 'px'
+    }
+    fit()
+    if (document.fonts) document.fonts.ready.then(fit)
+    const id = setInterval(fit, 3000)   // the box changes with the screen shape
+    return () => clearInterval(id)
+  }, [biz])
+
+  const line = { flexShrink: 0 }
+  return (
+    <div ref={boxRef} style={{
+      flex: '0 0 46%', overflow: 'hidden', direction: 'rtl',
+      display: 'flex', flexDirection: 'column', justifyContent: 'center',
+      padding: '0 1rem', borderBottom: '1px solid #e5e7eb',
+    }}>
+      <div style={{ ...line, fontWeight: 800, fontSize: '1.7em', color: '#0891b2', lineHeight: 1.15 }}>
+        {biz.name}
+      </div>
+      <div style={{
+        ...line, fontSize: '0.8em', color: '#374151', lineHeight: 1.35, margin: '0.1em 0',
+        display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+      }}>
+        {biz.description}
+      </div>
+      <div style={{ ...line, fontWeight: 800, fontSize: '1.9em', color: '#1e2330', lineHeight: 1.15, whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>
+        {biz.phone}
+      </div>
     </div>
   )
 }
