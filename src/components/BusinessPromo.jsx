@@ -110,7 +110,8 @@ export default function BusinessPromo() {
   )
 }
 
-// Name and phone grow as large as the box allows, on any screen
+// Name and phone are large but balanced; they shrink only if the box is too small
+const MAX_TEXT_PX = 17   // base size: name is twice this, phone a little more
 function FittedText({ biz }) {
   const boxRef = useRef(null)
 
@@ -129,13 +130,13 @@ function FittedText({ biz }) {
     function fit() {
       const box = boxRef.current
       if (!box) return
-      let low = 8, high = 60
+      let low = 8, high = MAX_TEXT_PX
       while (high - low > 0.5) {
         const mid = (low + high) / 2
         if (fits(box, mid)) low = mid
         else high = mid
       }
-      box.style.fontSize = low + 'px'
+      box.style.fontSize = (fits(box, MAX_TEXT_PX) ? MAX_TEXT_PX : low) + 'px'
     }
     fit()
     if (document.fonts) document.fonts.ready.then(fit)
@@ -146,21 +147,30 @@ function FittedText({ biz }) {
   const line = { flexShrink: 0 }
   return (
     <div ref={boxRef} style={{
-      flex: '0 0 46%', overflow: 'hidden', direction: 'rtl',
+      flex: '0 0 42%', overflow: 'hidden', direction: 'rtl',
       display: 'flex', flexDirection: 'column', justifyContent: 'center',
-      padding: '0 1rem', borderBottom: '1px solid #e5e7eb',
+      padding: '0 1rem', textAlign: 'center', borderBottom: '1px solid #e5e7eb',
     }}>
-      <div style={{ ...line, fontWeight: 800, fontSize: '1.7em', color: '#0891b2', lineHeight: 1.15 }}>
+      <div style={{ ...line, fontWeight: 800, fontSize: '2em', color: '#0891b2', lineHeight: 1.2 }}>
         {biz.name}
       </div>
       <div style={{
-        ...line, fontSize: '0.8em', color: '#374151', lineHeight: 1.35, margin: '0.1em 0',
+        ...line, fontSize: '1.1em', color: '#4b5563', lineHeight: 1.4, margin: '0.25em 0 0.5em',
         display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
       }}>
         {biz.description}
       </div>
-      <div style={{ ...line, fontWeight: 800, fontSize: '1.9em', color: '#1e2330', lineHeight: 1.15, whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>
-        {biz.phone}
+      <div style={line}>
+        {biz.phone && (
+          <span style={{
+            display: 'inline-block', direction: 'ltr', whiteSpace: 'nowrap',
+            fontWeight: 800, fontSize: '2.1em', lineHeight: 1.25, letterSpacing: '0.02em',
+            color: '#0e7490', background: '#ecfeff', border: '1px solid #a5f3fc',
+            borderRadius: '2em', padding: '0 0.7em',
+          }}>
+            {biz.phone}
+          </span>
+        )}
       </div>
     </div>
   )
