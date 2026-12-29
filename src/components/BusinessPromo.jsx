@@ -118,10 +118,11 @@ function FittedText({ biz }) {
   useLayoutEffect(() => {
     function fits(box, size) {
       box.style.fontSize = size + 'px'
-      let height = 0
+      let height = parseFloat(getComputedStyle(box).paddingBottom) || 0
       for (const el of box.children) {
         if (el.scrollWidth > el.clientWidth + 1) return false
-        height += el.offsetHeight
+        const css = getComputedStyle(el)
+        height += el.offsetHeight + parseFloat(css.marginTop) + parseFloat(css.marginBottom)
       }
       const name = box.children[0]
       if (name.offsetHeight > parseFloat(getComputedStyle(name).lineHeight) * 2 + 2) return false
@@ -149,13 +150,13 @@ function FittedText({ biz }) {
     <div ref={boxRef} style={{
       flex: '0 0 42%', overflow: 'hidden', direction: 'rtl',
       display: 'flex', flexDirection: 'column', justifyContent: 'center',
-      padding: '0 1rem', textAlign: 'center', borderBottom: '1px solid #e5e7eb',
+      padding: '0 1rem 0.6em', textAlign: 'center', borderBottom: '1px solid #e5e7eb',
     }}>
       <div style={{ ...line, fontWeight: 800, fontSize: '2em', color: '#0891b2', lineHeight: 1.2 }}>
         {biz.name}
       </div>
       <div style={{
-        ...line, fontSize: '1.1em', color: '#4b5563', lineHeight: 1.4, margin: '0.25em 0 0.5em',
+        ...line, fontSize: '1.1em', color: '#4b5563', lineHeight: 1.4, margin: '0.75em 0 0.9em',
         display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
       }}>
         {biz.description}
