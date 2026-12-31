@@ -68,7 +68,7 @@ function AppContent({ tvMode }) {
         }}>
           <div style={{ lineHeight: 1.25 }}>
             <div style={{
-              fontSize: '1.45rem', fontWeight: 500,
+              fontSize: '1.9rem', fontWeight: 500,
               color: 'rgba(255,255,255,0.75)',
               letterSpacing: '0.14em', textTransform: 'uppercase',
               marginBottom: '0.2rem',

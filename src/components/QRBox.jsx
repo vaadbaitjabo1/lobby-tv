@@ -36,9 +36,9 @@ export default function QRBox() {
       }}>
         <div style={{
           flex: 1,
-          fontSize: '1.1rem',
+          fontSize: '1.4rem',
           color: '#1f2937',
-          lineHeight: 1.7,
+          lineHeight: 1.6,
           fontWeight: 600,
           textAlign: 'right',
           whiteSpace: 'pre-line',
