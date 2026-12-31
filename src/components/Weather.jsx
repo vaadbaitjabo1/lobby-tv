@@ -21,12 +21,12 @@ export default function Weather({ dark, compact }) {
   if (compact) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', direction: 'rtl' }}>
-        <span style={{ fontSize: '2.6rem', lineHeight: 1 }}>{emoji}</span>
+        <span style={{ fontSize: '3.1rem', lineHeight: 1 }}>{emoji}</span>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-          <div style={{ fontSize: '2.4rem', fontWeight: 700, color: c.temp, lineHeight: 1 }}>
+          <div style={{ fontSize: '2.9rem', fontWeight: 700, color: c.temp, lineHeight: 1 }}>
             {weather.temp}°
           </div>
-          <div style={{ fontSize: '1.1rem', color: c.meta }}>
+          <div style={{ fontSize: '1.35rem', color: c.meta }}>
             {weather.desc}
           </div>
         </div>

@@ -68,7 +68,7 @@ function AppContent({ tvMode }) {
         }}>
           <div style={{ lineHeight: 1.25 }}>
             <div style={{
-              fontSize: '2.1rem', fontWeight: 400, fontFamily: '"Varela Round", Rubik, sans-serif',
+              fontSize: '2.4rem', fontWeight: 400, fontFamily: 'Fredoka, Rubik, sans-serif',
               color: 'rgba(255,255,255,0.85)',
               letterSpacing: '0.08em', textTransform: 'uppercase',
               marginBottom: '0.2rem',
@@ -82,7 +82,7 @@ function AppContent({ tvMode }) {
           <WavingFlag />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
             <ClockDate dark compact />
-            <div style={{ width: '1px', height: '3.5rem', background: 'rgba(255,255,255,0.2)', flexShrink: 0, margin: '0 1.2rem' }} />
+            <div style={{ width: '1px', height: '4.2rem', background: 'rgba(255,255,255,0.2)', flexShrink: 0, margin: '0 1.2rem' }} />
             <Weather dark compact />
           </div>
         </div>
