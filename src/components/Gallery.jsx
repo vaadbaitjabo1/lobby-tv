@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useContext } from 'react'
 import { StageScale } from './ScreenStage'
 import { useGallery } from '../hooks/useGallery'
+import { setVideoActive } from '../lib/videoState'
 
 function getYouTubeId(url) {
   try {
@@ -152,6 +153,12 @@ export default function Gallery() {
   }, [current, items.length, isYouTube])
 
   useEffect(() => () => clearTimeout(toRef.current), [])
+
+  // background music pauses while a video is on screen
+  useEffect(() => {
+    setVideoActive(isYouTube)
+    return () => setVideoActive(false)
+  }, [isYouTube])
 
   if (!items.length) return (
     <div style={{

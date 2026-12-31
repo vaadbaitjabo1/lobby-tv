@@ -10,6 +10,7 @@ import ShabbatPanel from './components/ShabbatPanel'
 import BusinessPromo from './components/BusinessPromo'
 import QRBox from './components/QRBox'
 import ScreenStage from './components/ScreenStage'
+import BackgroundMusic from './components/BackgroundMusic'
 import { useShabbat } from './contexts/ShabbatContext'
 import { SettingsProvider } from './contexts/SettingsContext'
 import { ShabbatProvider } from './contexts/ShabbatContext'
@@ -37,6 +38,7 @@ function AppContent({ tvMode }) {
       display: 'grid',
       gridTemplateRows: '1fr auto',
       overflow: 'hidden',
+      position: 'relative',
       fontFamily: 'var(--font-body)',
       background: 'var(--color-bg)',
     }}>
@@ -128,6 +130,8 @@ function AppContent({ tvMode }) {
 
       {/* ── פס חדשות ── */}
       <NewsTicker />
+
+      {!previewMode && <BackgroundMusic />}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import AdminLogin from './AdminLogin'
 import Announcements from './pages/Announcements'
 import Gallery from './pages/Gallery'
+import Music from './pages/Music'
 import Businesses from './pages/Businesses'
 import ManagementCompany from './pages/ManagementCompany'
 import Settings from './pages/Settings'
@@ -11,6 +12,7 @@ import Preview from './pages/Preview'
 const TABS = [
   { id: 'announcements', label: 'הודעות',        icon: '📢' },
   { id: 'gallery',       label: 'גלריה',         icon: '🖼️' },
+  { id: 'music',         label: 'מוזיקה',        icon: '🎵' },
   { id: 'businesses',    label: 'עסקים ושירותים', icon: '🏪' },
   { id: 'management',    label: 'חברת ניהול',     icon: '🏢' },
   { id: 'settings',      label: 'הגדרות',        icon: '⚙️' },
@@ -44,6 +46,7 @@ export default function AdminApp() {
   const Page = {
     announcements: Announcements,
     gallery:       Gallery,
+    music:         Music,
     businesses:    Businesses,
     management:    ManagementCompany,
     settings:      Settings,

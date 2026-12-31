@@ -3,7 +3,6 @@ import { supabase } from '../../lib/supabase'
 import { AdminCard, Field, Btn } from '../AdminUI'
 
 export default function Settings() {
-  const [playlistId,        setPlaylistId]        = useState('')
   const [rotBusiness,       setRotBusiness]       = useState('10')
   const [rotFeatured,       setRotFeatured]       = useState('8')
   const [bizPromoTitle,     setBizPromoTitle]     = useState('')
@@ -11,21 +10,15 @@ export default function Settings() {
 
   useEffect(() => {
     supabase.from('settings').select('key, value')
-      .in('key', ['youtube_playlist_id', 'rotation_business', 'rotation_featured', 'business_promo_title'])
+      .in('key', ['rotation_business', 'rotation_featured', 'business_promo_title'])
       .then(({ data }) => {
         if (!data) return
         const map = Object.fromEntries(data.map(r => [r.key, r.value]))
-        if (map.youtube_playlist_id)  setPlaylistId(map.youtube_playlist_id)
         if (map.rotation_business)    setRotBusiness(map.rotation_business)
         if (map.rotation_featured)    setRotFeatured(map.rotation_featured)
         if (map.business_promo_title) setBizPromoTitle(map.business_promo_title)
       })
   }, [])
-
-  async function savePlaylist() {
-    await supabase.from('settings').upsert({ key: 'youtube_playlist_id', value: playlistId })
-    flash('playlist')
-  }
 
   async function saveBizTitle() {
     await supabase.from('settings').upsert({ key: 'business_promo_title', value: bizPromoTitle.trim() })
@@ -95,26 +88,6 @@ export default function Settings() {
         </div>
         <div style={{ marginTop: '0.5rem' }}>
           <Btn onClick={saveRotations} primary>{saved === 'rotation' ? '✓ נשמר' : 'שמור'}</Btn>
-        </div>
-      </AdminCard>
-
-      <AdminCard title="מוזיקה — YouTube">
-        <p style={{ margin: '0 0 1rem', fontSize: '0.9rem', color: '#8890a4' }}>
-          הכנס את ה-ID של הפלייליסט מ-YouTube.<br />
-          לדוגמה: מה-URL <code>youtube.com/playlist?list=<b>PLxxxxxxxx</b></code> — תעתיק רק את ה-ID.
-        </p>
-        <Field label="Playlist ID">
-          <input value={playlistId} onChange={e => setPlaylistId(e.target.value)}
-            placeholder="PLxxxxxxxxxxxxxxxx" style={{ direction: 'ltr', textAlign: 'left' }} />
-        </Field>
-        {playlistId && (
-          <a href={`https://www.youtube.com/playlist?list=${playlistId}`} target="_blank" rel="noreferrer"
-            style={{ fontSize: '0.85rem', color: '#b8972a' }}>
-            פתח פלייליסט ב-YouTube ↗
-          </a>
-        )}
-        <div style={{ marginTop: '1rem' }}>
-          <Btn onClick={savePlaylist} primary>{saved === 'playlist' ? '✓ נשמר' : 'שמור'}</Btn>
         </div>
       </AdminCard>
 
