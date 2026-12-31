@@ -68,14 +68,14 @@ function AppContent({ tvMode }) {
         }}>
           <div style={{ lineHeight: 1.25 }}>
             <div style={{
-              fontSize: '1.9rem', fontWeight: 500,
-              color: 'rgba(255,255,255,0.75)',
-              letterSpacing: '0.14em', textTransform: 'uppercase',
+              fontSize: '2.1rem', fontWeight: 400, fontFamily: '"Varela Round", Rubik, sans-serif',
+              color: 'rgba(255,255,255,0.85)',
+              letterSpacing: '0.08em', textTransform: 'uppercase',
               marginBottom: '0.2rem',
             }}>
               ברוכים הבאים
             </div>
-            <div style={{ fontSize: '3.5rem', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: '4rem', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>
               ז׳בוטינסקי 1, אזור
             </div>
           </div>
