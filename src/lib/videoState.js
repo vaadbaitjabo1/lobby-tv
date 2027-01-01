@@ -1,26 +1,16 @@
-// What the gallery video is doing, for the background music (the two are never
-// heard together) and for the sound indicator on screen.
-function store() {
-  let value = false
-  const listeners = new Set()
-  return {
-    set(next) {
-      if (next === value) return
-      value = next
-      listeners.forEach(fn => fn(value))
-    },
-    subscribe(fn) {
-      listeners.add(fn)
-      fn(value)
-      return () => listeners.delete(fn)
-    },
-  }
+// Tells the background music that the gallery is showing a video, so the two
+// are never heard together.
+let active = false
+const listeners = new Set()
+
+export function setVideoActive(value) {
+  if (value === active) return
+  active = value
+  listeners.forEach(fn => fn(active))
 }
 
-const active  = store()   // a video is on screen
-const audible = store()   // it is playing with sound
-
-export const setVideoActive = active.set
-export const subscribeVideo = active.subscribe
-export const setVideoSound = audible.set
-export const subscribeVideoSound = audible.subscribe
+export function subscribeVideo(fn) {
+  listeners.add(fn)
+  fn(active)
+  return () => listeners.delete(fn)
+}

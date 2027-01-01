@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSettings } from '../contexts/SettingsContext'
 import { parseConfig, parseTracks, isMusicTime } from '../lib/music'
-import { subscribeVideo, subscribeVideoSound } from '../lib/videoState'
+import { subscribeVideo } from '../lib/videoState'
 
 const CHECK_MS = 15000   // re-check the schedule, and retry if sound was blocked
 const ERROR_MS =  5000   // pause before skipping a track that won't load
@@ -21,9 +21,6 @@ export function MusicPlayer({ config, tracks }) {
   const [now, setNow]         = useState(() => new Date())
   const [video, setVideo]     = useState(false)
   const [current, setCurrent] = useState(null)   // id of the track being played
-  const [blocked, setBlocked] = useState(false)
-  const [sounding, setSounding]     = useState(false)  // music is coming out
-  const [videoSound, setVideoAudio] = useState(false)
   const audioRef  = useRef(null)
   const tracksRef = useRef(tracks)
   tracksRef.current = tracks
@@ -38,16 +35,10 @@ export function MusicPlayer({ config, tracks }) {
     const audio = audioRef.current
     if (!audio || !playRef.current) return
     const result = audio.play()               // old browsers return nothing
-    if (result && result.then) {
-      result.then(
-        () => setBlocked(false),
-        err => { if (err && err.name === 'NotAllowedError') setBlocked(true) },
-      )
-    }
+    if (result && result.catch) result.catch(() => {})   // sound blocked: retried later
   }
 
   useEffect(() => subscribeVideo(setVideo), [])
-  useEffect(() => subscribeVideoSound(setVideoAudio), [])
 
   useEffect(() => {
     const audio = new Audio()
@@ -68,11 +59,6 @@ export function MusicPlayer({ config, tracks }) {
       }
     }
     const onError = () => { clearTimeout(errorTimer); errorTimer = setTimeout(next, ERROR_MS) }
-    const heard = () => setSounding(true)
-    const silent = () => setSounding(false)
-    const silentOn = ['pause', 'waiting', 'ended', 'error', 'emptied']
-    audio.addEventListener('playing', heard)
-    silentOn.forEach(e => audio.addEventListener(e, silent))
     audio.addEventListener('ended', next)
     audio.addEventListener('error', onError)
     audio.setTrack = (id, src) => { playingId = id; audio.src = src }
@@ -92,8 +78,6 @@ export function MusicPlayer({ config, tracks }) {
       clearInterval(tick)
       clearTimeout(errorTimer)
       audio.removeEventListener('ended', next)
-      audio.removeEventListener('playing', heard)
-      silentOn.forEach(e => audio.removeEventListener(e, silent))
       audio.removeEventListener('error', onError)
       audio.pause()
       audioRef.current = null
@@ -112,32 +96,8 @@ export function MusicPlayer({ config, tracks }) {
 
   useEffect(() => {
     if (play) start()
-    else { audioRef.current.pause(); setBlocked(false) }
+    else audioRef.current.pause()
   }, [play, url])
 
-  let on = false, label
-  if (video) {
-    on = videoSound
-    label = videoSound ? 'סרטון' : 'סרטון בלי קול'
-  }
-  else if (!config.enabled)            label = 'מוזיקה כבויה'
-  else if (!tracks.length)             label = 'אין קטעים'
-  else if (!isMusicTime(config, now))  label = 'שעות שקט'
-  else if (blocked)                    label = 'לחצו OK בשלט'
-  else if (config.volume <= 0)         label = 'עוצמה 0'
-  else {
-    on = sounding
-    label = sounding ? 'מוזיקה' : 'אין קול'
-  }
-
-  return (
-    <div style={{
-      position: 'absolute', left: '1.4rem', top: '1.15rem', zIndex: 20,
-      background: 'rgba(0,0,0,0.35)', direction: 'rtl', whiteSpace: 'nowrap',
-      color: on ? '#86efac' : 'rgba(255,255,255,0.7)',
-      borderRadius: '1rem', padding: '0.1rem 0.6rem', fontSize: '1rem', fontWeight: 600,
-    }}>
-      {on ? '🔊' : '🔇'} {label}
-    </div>
-  )
+  return null   // nothing is shown on the lobby screen
 }
