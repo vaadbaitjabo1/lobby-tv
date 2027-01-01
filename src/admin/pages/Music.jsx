@@ -2,9 +2,41 @@ import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { AdminCard, Field, Btn, Toggle, EmptyState } from '../AdminUI'
 import { DEFAULT_CONFIG, parseConfig, parseTracks } from '../../lib/music'
+import { watchScreens } from '../../lib/screenStatus'
 
 const BUCKET = 'gallery'
 const FOLDER = 'music'
+
+// What every open lobby screen is playing right now
+function Screens() {
+  const [screens, setScreens] = useState(null)
+  useEffect(() => watchScreens(setScreens), [])
+
+  const note = { margin: 0, fontSize: '0.9rem', color: '#8890a4' }
+  return (
+    <AdminCard title="המסכים עכשיו">
+      {!screens && <p style={note}>מתחבר…</p>}
+      {screens && screens.length === 0 && <p style={note}>אין מסכים מחוברים כרגע.</p>}
+      {screens && screens.map(screen => (
+        <div key={screen.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1e2330' }}>{screen.name}</div>
+            <div style={{ fontSize: '0.8rem', color: '#8890a4' }}>
+              פתוח מאז {new Date(screen.since).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            </div>
+          </div>
+          <span style={{
+            borderRadius: '999px', padding: '0.25rem 0.8rem', fontSize: '0.85rem', fontWeight: 600,
+            background: screen.on ? '#dcfce7' : '#f4f6fa', color: screen.on ? '#166534' : '#3d4356',
+          }}>
+            {screen.on ? '🔊' : '🔇'} {screen.label}
+          </span>
+        </div>
+      ))}
+      <p style={note}>מתעדכן לבד. מראה מה הדף מנגן, לא אם הטלוויזיה עצמה מושתקת.</p>
+    </AdminCard>
+  )
+}
 
 export default function Music() {
   const [config, setConfig]       = useState(DEFAULT_CONFIG)
@@ -102,6 +134,8 @@ export default function Music() {
           ⚠️ {error}
         </p>
       )}
+
+      <Screens />
 
       <AdminCard title="מוזיקת רקע">
         <Field label="מוזיקה פעילה">

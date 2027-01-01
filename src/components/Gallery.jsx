@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useContext } from 'react'
 import { StageScale } from './ScreenStage'
 import { useGallery } from '../hooks/useGallery'
-import { setVideoActive } from '../lib/videoState'
+import { setVideoActive, setVideoSound } from '../lib/videoState'
 
 function getYouTubeId(url) {
   try {
@@ -55,6 +55,7 @@ function YouTubeSlide({ videoId, loop, title, onDone }) {
     const startedAt = Date.now()
     let heard = false, playing = false, triedMuted = false, done = false
     let lastTime = null, lastProgress = Date.now()
+    let state = null, muted = false
 
     const post = msg => {
       const win = frameRef.current && frameRef.current.contentWindow
@@ -74,13 +75,16 @@ function YouTubeSlide({ videoId, loop, title, onDone }) {
       if (!heard) { heard = true; command('addEventListener', ['onStateChange']) }
 
       const info = data.info
-      const state = data.event === 'onStateChange' ? info : info && info.playerState
+      const newState = data.event === 'onStateChange' ? info : info && info.playerState
+      if (newState != null) state = newState
+      if (info && info.muted != null) muted = info.muted
+      setVideoSound(state === 1 && !muted)
       if (state === 1) playing = true
       if (info && info.currentTime != null && info.currentTime !== lastTime) {
         lastTime = info.currentTime
         lastProgress = Date.now()
       }
-      if (state === 0) finish()
+      if (newState === 0) finish()
     }
 
     window.addEventListener('message', onMessage)
@@ -93,6 +97,7 @@ function YouTubeSlide({ videoId, loop, title, onDone }) {
       }
       if (!playing && !triedMuted && elapsed > MUTE_RETRY_MS) {
         triedMuted = true
+        muted = true
         command('mute')
         command('playVideo')
       }
@@ -102,6 +107,7 @@ function YouTubeSlide({ videoId, loop, title, onDone }) {
     return () => {
       window.removeEventListener('message', onMessage)
       clearInterval(tick)
+      setVideoSound(false)
     }
   }, [videoId, loop])
 

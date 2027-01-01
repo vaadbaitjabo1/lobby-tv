@@ -108,7 +108,7 @@ React 18 + Vite 6, inline styles בלבד, HashRouter, Supabase, GitHub Pages.
 - ברירות מחדל: 07:00–22:00, שקט משישי 15:00 עד שבת 21:00 (חגים לא מטופלים).
 - המוזיקה נעצרת כשסרטון בגלריה על המסך; עם סרטון יחיד בגלריה היא לא תישמע.
 - קוד: `components/BackgroundMusic.jsx`, `lib/music.js`, `lib/videoState.js`, `admin/pages/Music.jsx`.
-- המשתמש לא רוצה שום חיווי צליל גלוי על מסך הלובי (מחוון בפינה הוסר ב-1.1.2027). משוב על מצב הצליל צריך להיות נסתר.
+- המשתמש לא רוצה שום חיווי צליל גלוי על מסך הלובי. מצב הצליל מוצג רק בניהול → מוזיקה → "המסכים עכשיו" (Supabase Realtime presence, ערוץ `screens`, `lib/screenStatus.js`; שם למסך: `#/tv?name=1`).
 - שדה ה-YouTube playlist הישן (לא עשה כלום) הוסר מההגדרות.
 
 ## פתוח
