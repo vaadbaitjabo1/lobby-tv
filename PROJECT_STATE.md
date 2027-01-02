@@ -108,7 +108,8 @@ React 18 + Vite 6, inline styles בלבד, HashRouter, Supabase, GitHub Pages.
 - ניהול → לשונית "מוזיקה": העלאת MP3 (bucket `gallery`, תיקייה `music/`), סדר/כיבוי/מחיקה, עוצמה, שעות, שקט בשבת.
 - נשמר בטבלת `settings`: `music_config`, `music_tracks` (JSON). בלי שינוי בסכמה.
 - ברירות מחדל: 07:00–22:00, שקט משישי 15:00 עד שבת 21:00 (חגים לא מטופלים).
-- כל מסך מוריד כל קטע פעם אחת ושומר אותו (`lib/trackCache.js`, Cache Storage) — חוסך תעבורה ב-Supabase. מגבלת קובץ: עד 50MB, עדיף קטעים של 3–5 דקות ועד ~100MB בסך הכול.
+- כל מסך מוריד כל קטע פעם אחת, שומר ומנגן מהדיסק; בזיכרון רק הקטע המתנגן, הבא נשמר מראש. מסך שלא מצליח לשמור לא מנגן (לא מזרים שוב ושוב). תקרה 800MB ל-30 יום למסך; טלפונים לא מורידים. קבצים: 96kbps, עד 50MB לקטע (בקטלוג `music/`, מחוץ ל-git).
+- Supabase Free (ארגון שלם): 5GB egress + 5GB cached, 1GB אחסון, 1GB Log Ingestion. ב-2.1.2027: egress 0.25GB, logs 0.2GB אחרי 6 ימים — לכן התשאול הורד ל-2 דקות.
 - המוזיקה נעצרת כשסרטון בגלריה על המסך; עם סרטון יחיד בגלריה היא לא תישמע.
 - קוד: `components/BackgroundMusic.jsx`, `lib/music.js`, `lib/videoState.js`, `admin/pages/Music.jsx`.
 - המשתמש לא רוצה שום חיווי צליל גלוי על מסך הלובי. מצב הצליל מוצג רק בניהול → מוזיקה → "המסכים עכשיו" (Supabase Realtime presence, ערוץ `screens`, `lib/screenStatus.js`; שם למסך: `#/tv?name=1`).

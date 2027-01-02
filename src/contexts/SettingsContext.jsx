@@ -18,7 +18,7 @@ export function SettingsProvider({ children }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, load)
       .subscribe()
 
-    const poll = setInterval(load, 30000)
+    const poll = setInterval(load, 120000)
 
     return () => { supabase.removeChannel(channel); clearInterval(poll) }
   }, [])

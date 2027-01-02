@@ -23,7 +23,9 @@ function Screens() {
             <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1e2330' }}>{screen.name}</div>
             <div style={{ fontSize: '0.8rem', color: '#8890a4' }}>
               פתוח מאז {new Date(screen.since).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              {screen.mb != null && ` · ירדו ${screen.mb}MB`}
             </div>
+            {screen.note && <div style={{ fontSize: '0.8rem', color: '#c53030', fontWeight: 600 }}>⚠️ {screen.note}</div>}
           </div>
           <span style={{
             borderRadius: '999px', padding: '0.25rem 0.8rem', fontSize: '0.85rem', fontWeight: 600,
