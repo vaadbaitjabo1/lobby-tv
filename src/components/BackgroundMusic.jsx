@@ -3,6 +3,7 @@ import { useSettings } from '../contexts/SettingsContext'
 import { parseConfig, parseTracks, isMusicTime } from '../lib/music'
 import { subscribeVideo, subscribeVideoSound } from '../lib/videoState'
 import { createReporter } from '../lib/screenStatus'
+import { loadTrack, forgetOtherTracks } from '../lib/trackCache'
 
 const CHECK_MS = 15000   // re-check the schedule, and retry if sound was blocked
 const ERROR_MS =  5000   // pause before skipping a track that won't load
@@ -14,6 +15,10 @@ export default function BackgroundMusic() {
     () => parseTracks(settings.music_tracks).filter(t => t.active !== false),
     [settings.music_tracks],
   )
+
+  useEffect(() => {
+    forgetOtherTracks(parseTracks(settings.music_tracks).map(t => t.url)).catch(() => {})
+  }, [settings.music_tracks])
 
   // tell the admin what this screen is playing
   const status   = useRef(null)
@@ -51,7 +56,7 @@ export function MusicPlayer({ config, tracks, onStatus }) {
 
   function start() {
     const audio = audioRef.current
-    if (!audio || !playRef.current) return
+    if (!audio || audio.pending || !playRef.current) return
     const result = audio.play()               // old browsers return nothing
     if (result && result.then) {
       result.then(
@@ -117,8 +122,18 @@ export function MusicPlayer({ config, tracks, onStatus }) {
 
   useEffect(() => {
     if (!url) return
-    audioRef.current.setTrack(track.id, url)
-    setCurrent(track.id)     // stay on this one if the list is reordered
+    const audio = audioRef.current
+    const id = track.id
+    let cancelled = false
+    setCurrent(id)           // stay on this one if the list is reordered
+    audio.pending = true
+    loadTrack(url).then(src => {
+      if (cancelled) return
+      audio.pending = false
+      audio.setTrack(id, src)
+      start()
+    })
+    return () => { cancelled = true }
   }, [url])
 
   useEffect(() => {
@@ -128,7 +143,7 @@ export function MusicPlayer({ config, tracks, onStatus }) {
   useEffect(() => {
     if (play) start()
     else { audioRef.current.pause(); setBlocked(false) }
-  }, [play, url])
+  }, [play])
 
   let on = false, label
   if (video) {

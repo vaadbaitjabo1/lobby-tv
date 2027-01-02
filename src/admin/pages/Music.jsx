@@ -92,7 +92,7 @@ export default function Music() {
       const id   = `${Date.now()}-${i}`
       const path = `${FOLDER}/${id}.${ext}`
       const { error } = await supabase.storage.from(BUCKET)
-        .upload(path, file, { contentType: file.type || 'audio/mpeg' })
+        .upload(path, file, { contentType: file.type || 'audio/mpeg', cacheControl: '31536000' })
       if (error) { setError(`העלאת "${file.name}" נכשלה: ${error.message}`); break }
       const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
       const added = [...list, { id, name: file.name.replace(/\.[^.]+$/, ''), url: data.publicUrl, path, active: true }]
@@ -165,7 +165,7 @@ export default function Music() {
       </AdminCard>
 
       <AdminCard title="קטעי מוזיקה">
-        <p style={note}>קבצי MP3 שמותר לכם להשמיע. הם מתנגנים לפי הסדר וחוזרים להתחלה.</p>
+        <p style={note}>קבצי MP3 שמותר לכם להשמיע, עדיף קטעים של 3–5 דקות. הם מתנגנים לפי הסדר וחוזרים להתחלה.</p>
         <input ref={fileRef} type="file" accept="audio/*,.mp3" multiple style={{ display: 'none' }}
           onChange={e => {
             const files = Array.from(e.target.files)
