@@ -200,17 +200,26 @@ export default function Gallery() {
           <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1 }} />
         </div>
       ) : (
-        <img
-          key={current}
-          src={item.url}
-          alt={item.title || ''}
-          style={{
-            width: '100%', height: '100%',
-            objectFit: 'cover', display: 'block',
-            opacity: visible ? 1 : 0,
-            transition: 'opacity 0.4s ease',
-          }}
-        />
+        // the whole picture is shown; a blurred copy fills whatever is left over
+        <div key={current} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden', opacity: visible ? 1 : 0, transition: 'opacity 0.4s ease' }}>
+          <img
+            src={item.url}
+            alt=""
+            style={{
+              position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+              objectFit: 'cover', transform: 'scale(1.15)',
+              filter: 'blur(24px)', WebkitFilter: 'blur(24px)', opacity: 0.75,
+            }}
+          />
+          <img
+            src={item.url}
+            alt={item.title || ''}
+            style={{
+              position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+              objectFit: 'contain',
+            }}
+          />
+        </div>
       )}
       {item.title && (
         <div style={{
